@@ -20,6 +20,32 @@ A mobile-first, high-fidelity reconstruction of the supplied `Video.mov` (2 min 
 
 The implementation deliberately uses standard HTML, CSS and JavaScript instead of React, so no npm installation or framework setup is needed. There are no runtime third-party dependencies or network requests. A static web host can publish the `index.html`, `app.js`, `styles.css` and `assets/` folder together; no backend is necessary. No site has been deployed as part of this delivery. For a research link, upload the static project to a university-approved host. Use a fresh browser profile or reset the demo between participants.
 
+## Browser extension (shopping assistant)
+
+The `extension/` folder is a working Chrome/Edge extension (Manifest V3). It shows the wearwise pop-up on shop product pages.
+
+1. Start the app as above (`python3 -m http.server 8000`) and open `http://localhost:8000`.
+2. In Chrome or Edge go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
+3. Reload the app tab and complete setup. The extension reads your preferences, wardrobe and wishlist from the app automatically.
+4. Open `http://localhost:8000/demo/store.html`, a fictional shop with a trench coat, a linen shirt and a hoodie. A pop-up appears at the top right when:
+   - a cheaper, kinder alternative passes **every** preference you turned on (same rules as the in-app preview), and/or
+   - you **already own** something similar. **Style it** goes straight to outfit inspiration for that piece (user feedback, slide 109).
+5. **View in app** opens the product in wearwise. **Save** adds it to the app wishlist the next time the app tab is open. **×** dismisses it for that page.
+
+The toolbar icon shows what was found on the current page, your synced preferences, and a switch to pause pop-ups. On other shops, the extension reads standard schema.org `Product` data (or product meta tags) and only reacts to clothing in GBP. Alternatives come from the sample catalogue in `data.js`, not live listings.
+
+`data.js` holds the catalogue and matching rules shared by the app and the extension. After editing `data.js`, `assets/`, `app.js` or `styles.css`, run `python3 build.py`. It rebuilds `Wearwise_Prototype.html` and copies `data.js` and `assets/` into `extension/`.
+
+## Design iteration (branch `Rutvi`)
+
+- **Colour palette (slide 108):** every UI colour now comes from the seven palette colours. The bottom bar is #905560, selected buttons, switches and ranges are #526D1B with a #905560 border, surfaces like the search bar are #D6E0C1, and alerts and price-drop tags are #CC5500.
+- **Readability (heuristic severity 3.7):** small labels, meta and supporting text are larger and use the full ink colour.
+- **Sustainability claims (3.3):** tags now say *Second-hand* or *Verified brand*, not just "Sustainable". Every product has a "Why it's labelled sustainable" panel with the Good On You rating or the second-hand reason, plus a link to how ratings work.
+- **Total price (3.3):** cards, product pages and the wishlist total show the price including delivery, with the item + delivery breakdown.
+- **Filters (2.7):** a summary bar at the top of the filter sheet shows the selected filters and a reset button.
+- **Seller information (2.7):** the seller, platform and condition sit directly under the product name.
+- **Preferences (2.3):** shorter explanations, and enabled preferences are outlined in green.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |
@@ -64,7 +90,7 @@ Enabled style/material groups combine with AND; alternatives inside one group co
 
 ## Data and limitations
 
-The catalogue and brand ratings are fixed illustrative data, not live availability or verified current ratings. No claim should be made that a listing is actually purchasable at these prices. No real account, retailer integration, checkout, payment, browser extension, weather API, scheduled system notification, AI image search, AI wardrobe recognition or trained recommender is implemented. Image search asks participants to choose a relevant category after uploading a picture. Outfits use curated combinations plus simple rules for newly uploaded clothes; keep/pass is recorded locally. Background replacement is basic colour-based processing and not AI segmentation. The original reference video is low-resolution; wording and layout are faithfully reconstructed where legible rather than a pixel-perfect copy. The application is responsive, but the core UI is intentionally phone-sized.
+The catalogue and brand ratings are fixed illustrative data, not live availability or verified current ratings. No claim should be made that a listing is actually purchasable at these prices. No real account, retailer integration, checkout, payment, weather API, scheduled system notification, AI image search, AI wardrobe recognition or trained recommender is implemented. Image search asks participants to choose a relevant category after uploading a picture. Outfits use curated combinations plus simple rules for newly uploaded clothes; keep/pass is recorded locally. Background replacement is basic colour-based processing and not AI segmentation. The original reference video is low-resolution; wording and layout are faithfully reconstructed where legible rather than a pixel-perfect copy. The application is responsive, but the core UI is intentionally phone-sized.
 
 All preferences, demo name/city, wishlist and uploaded wardrobe photos stay in browser localStorage when available. Email is not stored. If local storage is blocked, the application still works in memory for that session. Browser storage is not a secure database: use sample identities and non-sensitive images, obtain participant consent where required, and use **You → Sign out & reset demo** between sessions. The app does not collect research analytics or send data anywhere.
 

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "wearwise shopping assistant",
+  "version": "1.0.0",
+  "description": "Shows cheaper, kinder alternatives and pieces you already own while you shop online. Research prototype with sample data.",
+  "icons": {"16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png"},
+  "action": {"default_title": "wearwise", "default_popup": "popup.html", "default_icon": {"16": "icons/icon16.png", "48": "icons/icon48.png"}},
+  "permissions": ["storage"],
+  "content_scripts": [{"matches": ["http://*/*", "https://*/*", "file:///*"], "js": ["data.js", "content.js"], "run_at": "document_idle"}],
+  "web_accessible_resources": [{"resources": ["assets/*.jpg"], "matches": ["http://*/*", "https://*/*", "file:///*"]}]
+}

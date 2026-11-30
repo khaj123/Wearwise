@@ -1,0 +1,184 @@
+/* wearwise shopping assistant — content script.
+   On the wearwise app: syncs preferences, wardrobe and wishlist into the extension.
+   On shop product pages: reads the product (schema.org JSON-LD or product meta tags),
+   then shows a pop-up when a kinder alternative passes every enabled preference,
+   or when the shopper already owns something similar. */
+(() => {
+  const D = WEARWISE_DATA;
+  const defaults = {
+    prefs: {price: true, style: false, material: false, second: true, styles: [], materials: []},
+    notifications: {browser: true, morning: true},
+    wardrobe: D.initialWardrobe, saved: [], pendingSaves: [],
+    appUrl: 'http://localhost:8000/', linked: false, paused: false
+  };
+  const get = () => new Promise(r => chrome.storage.local.get(defaults, r));
+  const set = o => new Promise(r => chrome.storage.local.set(o, r));
+
+  /* ---------- 1. Running inside the wearwise app: keep the extension in sync ---------- */
+  if (document.querySelector('meta[name="wearwise-app"]')) {
+    let last = null;
+    const sync = async () => {
+      let raw;
+      try { raw = localStorage.getItem(D.KEY); } catch { return; }
+      const st = await get();
+      const appUrl = location.href.split('#')[0];
+      let d = null;
+      try { d = JSON.parse(raw || 'null'); } catch {}
+      if (d && st.pendingSaves.length) {
+        d.saved = [...new Set([...(d.saved || []), ...st.pendingSaves])];
+        raw = JSON.stringify(d);
+        try { localStorage.setItem(D.KEY, raw); } catch {}
+        await set({pendingSaves: []});
+        window.dispatchEvent(new Event('wearwise:external-update'));
+      }
+      if (raw === last) return;
+      last = raw;
+      if (!d || !d.setupComplete) { await set({appUrl}); return; }
+      await set({
+        appUrl, linked: true, prefs: d.prefs, notifications: d.notifications, saved: d.saved || [],
+        wardrobe: (d.wardrobe || []).map(w => ({id: w.id, name: w.name, category: w.category, img: w.img, kind: w.kind || D.kindOf(w.name, w.category)}))
+      });
+    };
+    sync();
+    setInterval(sync, 1500);
+    chrome.storage.onChanged.addListener(c => { if (c.pendingSaves) sync(); });
+    return;
+  }
+
+  /* ---------- 2. Reading the product on a shop page ---------- */
+  const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
+  const fromJsonLd = () => {
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      let j; try { j = JSON.parse(s.textContent); } catch { continue; }
+      const stack = [j];
+      while (stack.length) {
+        const o = stack.pop();
+        if (!o || typeof o !== 'object') continue;
+        if (Array.isArray(o)) { stack.push(...o); continue; }
+        if (o['@graph']) stack.push(o['@graph']);
+        if (![].concat(o['@type'] || []).includes('Product')) continue;
+        const offer = [].concat(o.offers || [])[0] || {};
+        const price = num(offer.price ?? offer.lowPrice);
+        if (!price) continue;
+        const ship = [].concat(offer.shippingDetails || [])[0];
+        return {name: o.name, price, currency: offer.priceCurrency, delivery: num(ship?.shippingRate?.value) || 0,
+                material: o.material, category: o.category, brand: o.brand?.name || o.brand};
+      }
+    }
+    return null;
+  };
+  const fromMeta = () => {
+    const m = n => document.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content;
+    const price = num(m('product:price:amount') || m('og:price:amount'));
+    return price ? {name: m('og:title') || document.title, price, delivery: 0, currency: m('product:price:currency') || m('og:price:currency')} : null;
+  };
+  const detect = () => {
+    const p = fromJsonLd() || fromMeta();
+    if (!p || !p.name || (p.currency && p.currency !== 'GBP')) return null;
+    p.kind = D.kindOf(`${p.name} ${p.category || ''}`, '');
+    return p.kind ? p : null;
+  };
+
+  /* ---------- 3. Deciding what to show ---------- */
+  const evaluate = (st, product) => {
+    if (st.paused || st.notifications.browser === false) return {alt: null, owned: null};
+    const original = product.price + (product.delivery || 0);
+    const alt = D.items.filter(i => i.kind === product.kind)
+      .map(i => ({item: i, m: D.match(st.prefs, st.notifications, i, original)}))
+      .filter(x => x.m.ok).sort((a, b) => D.total(a.item) - D.total(b.item))[0] || null;
+    const owned = st.wardrobe.find(w => (w.kind || D.kindOf(w.name, w.category)) === product.kind) || null;
+    return {alt, owned, original};
+  };
+
+  /* ---------- 4. The pop-up (shadow DOM keeps the shop's CSS out) ---------- */
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const pic = n => (String(n).startsWith('data:') ? n : chrome.runtime.getURL(`assets/${n}.jpg`));
+  const CSS = `
+    :host{all:initial}
+    .card{position:fixed;top:16px;right:16px;width:340px;max-width:calc(100vw - 32px);z-index:2147483647;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033;background:#F2F2E7;border-radius:18px;box-shadow:0 14px 40px rgba(45,32,29,.28);overflow:hidden;animation:in .25s ease-out}
+    @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.card{animation:none}}
+    header{display:flex;align-items:center;gap:10px;background:#905560;color:#F5F5DC;padding:10px 12px 10px 16px}
+    .logo{font:700 18px Georgia,serif;letter-spacing:-.4px}
+    .label{flex:1;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+    .x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:#F5F5DC}
+    .x:hover{background:rgba(245,245,220,.18)}
+    section{padding:14px 16px}
+    section+section{border-top:1px solid #D6E0C1}
+    .tag{display:inline-block;background:#CC5500;color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;margin-bottom:10px}
+    .tag.green{background:#526D1B;color:#F5F5DC}
+    .row{display:flex;gap:12px;align-items:center}
+    img{width:64px;height:72px;object-fit:cover;border-radius:10px;background:#F5F5DC;flex:none}
+    h3{margin:0;font:700 17px/1.2 Georgia,serif;color:#5C4033}
+    .meta{font-size:12px;margin:2px 0 0}
+    .meta.caps{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+    .price{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#F5F5DC;border-radius:12px;padding:10px 12px;margin:12px 0 8px}
+    .price b{font:700 22px Georgia,serif}.price s{font-size:13px}
+    .why{list-style:none;margin:0 0 12px;padding:0;font-size:12.5px}
+    .why li:before{content:"✓ ";color:#526D1B;font-weight:800}
+    .actions{display:flex;gap:8px}
+    button.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:100px;padding:10px 16px;font-weight:700;font-size:13px}
+    .btn.primary{flex:1;background:#905560;color:#F5F5DC}
+    .btn.ghost{background:#F5F5DC;color:#5C4033;border:1px solid #D6E0C1}
+    .btn.ghost.done{background:#526D1B;color:#F5F5DC;border-color:#526D1B}
+    .btn.green-btn{flex:1;background:#526D1B;color:#F5F5DC}
+    button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}
+    .foot{font-size:11px;padding:8px 16px 12px;opacity:.85}`;
+  let host = null;
+  const remove = () => { host?.remove(); host = null; };
+  const show = (st, product, res) => {
+    remove();
+    const {alt, owned, original} = res;
+    if (!alt && !owned) return;
+    host = document.createElement('wearwise-assistant');
+    const root = host.attachShadow({mode: 'closed'});
+    const saved = alt && (st.saved.includes(alt.item.id) || st.pendingSaves.includes(alt.item.id));
+    const a = alt?.item;
+    root.innerHTML = `<style>${CSS}</style><aside class="card" role="dialog" aria-label="wearwise shopping assistant">
+      <header><span class="logo">wearwise</span><span class="label">Assistant</span><button class="x" data-a="close" aria-label="Dismiss">×</button></header>
+      ${a ? `<section>
+        <span class="tag">${D.total(a) < original ? 'Cheaper + kinder' : 'Kinder choice'}</span>
+        <div class="row"><img src="${esc(pic(a.id))}" alt=""><div><h3>${esc(a.name)}</h3><p class="meta caps">${esc(a.brand)} · ${esc(a.source)}</p><p class="meta">${esc(a.condition)} · ${esc(a.material.toLowerCase())}</p></div></div>
+        <div class="price"><span><b>${D.money(D.total(a))}</b> delivered</span><s>${D.money(original)}</s></div>
+        <ul class="why">${alt.m.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <div class="actions"><button class="btn primary" data-a="view">View in app</button><button class="btn ghost ${saved ? 'done' : ''}" data-a="save">${saved ? 'Saved ✓' : 'Save'}</button></div>
+      </section>` : ''}
+      ${owned ? `<section>
+        <span class="tag green">Already in your wardrobe</span>
+        <div class="row"><img src="${esc(pic(owned.img))}" alt=""><div><h3>${esc(owned.name)}</h3><p class="meta">You own something similar. Rewear it, no need to buy.</p></div></div>
+        <div class="actions" style="margin-top:12px"><button class="btn green-btn" data-a="style">Style it · outfit inspiration</button></div>
+      </section>` : ''}
+      <p class="foot">Based on your wearwise preferences. Sample data for a research prototype.</p>
+    </aside>`;
+    root.addEventListener('click', async e => {
+      const act = e.target.closest('[data-a]')?.dataset.a;
+      if (act === 'close') { dismissedFor = location.href; remove(); }
+      if (act === 'view') window.open(`${st.appUrl}#product=${a.id}`, '_blank', 'noopener');
+      if (act === 'style') window.open(`${st.appUrl}#inspo=${encodeURIComponent(owned.id)}`, '_blank', 'noopener');
+      if (act === 'save' && !e.target.classList.contains('done')) {
+        const cur = await get();
+        await set({pendingSaves: [...new Set([...cur.pendingSaves, a.id])]});
+        e.target.classList.add('done'); e.target.textContent = 'Saved ✓';
+      }
+    });
+    document.documentElement.appendChild(host);
+  };
+
+  /* ---------- 5. Run on load, on URL changes (single-page shops) and when preferences change ---------- */
+  let dismissedFor = null, lastUrl = location.href, current = null;
+  const run = async (force = false) => {
+    const product = detect();
+    const st = await get();
+    const res = product ? evaluate(st, product) : {alt: null, owned: null};
+    current = {product, res};
+    if (!product || (!force && dismissedFor === location.href)) { if (!product) remove(); return; }
+    show(st, product, res);
+  };
+  run();
+  setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000);
+  chrome.storage.onChanged.addListener(c => { if (c.prefs || c.notifications || c.wardrobe || c.paused) run(); });
+  chrome.runtime.onMessage.addListener((msg, _s, reply) => {
+    if (msg.type === 'status') reply({product: current?.product || null, alt: current?.res.alt?.item.name || null, owned: current?.res.owned?.name || null});
+    if (msg.type === 'show') { dismissedFor = null; run(true); reply({ok: true}); }
+  });
+})();
