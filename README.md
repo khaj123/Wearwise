@@ -89,6 +89,11 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Photo finishing touches** (Add to wardrobe, after White or Cream): an Erase brush rubs out leftovers like skin or another garment, and Restore brings them back. There's a brush size slider, Undo, and a Shadow switch. The item is re-centred automatically, with a soft studio background and drop shadow, so uploads look like the other product photos. Changing between White and Cream keeps your edits. Small stray specks are removed automatically.
 - **Notifications on phones:** small square cards in the top-right corner, with the photo and the cheaper price highlighted in an orange tag ("Free" in green for pieces you own). On desktop, the delivered price is also highlighted in orange.
 
+### Iteration 9
+
+- **Hands removed and filled in:** when a photo shows someone wearing the item, clothing detection also finds skin. Hands or arms overlapping the garment are removed, and the gap is filled with the surrounding fabric (texture-aware filling). The outline is smoothed so the item looks like a product photo.
+- **Heal brush** (Finishing touches): paint over any remaining gap, and it fills with the fabric around it when you let go. Undo works for Heal too.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |
