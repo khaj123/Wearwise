@@ -31,3 +31,18 @@ code{background:var(--sage);padding:1px 5px;border-radius:5px;font-size:12px}.pa
 .notification-card{border-color:var(--plum);background:var(--bg)}
 .toast{background:var(--orange);color:#fff}
 .btn{text-decoration:none}
+/* Iteration 2: baby-pink product cards, sustainable brands strip, reset buttons, background chooser */
+:root{--pink:#F7E4E8;--pink-line:#EBCBD2}
+.product-card,.listcard{background:var(--pink);border-color:var(--pink-line)}
+.product-card .photo-wrap,.listcard img{background:var(--pink)}
+.brands{margin:4px 0 22px}.brands h3{font-size:19px}
+.brand-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.brand-card{flex:0 0 150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--cream);border:1.5px solid var(--sage);border-radius:16px;padding:12px}
+.brand-card.on{border-color:var(--green);background:var(--sage)}
+.brand-mark{width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--cream);display:grid;place-items:center;font:700 17px Georgia,serif;margin-bottom:6px}
+.rating-mini{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.04em}
+.modal header{gap:12px}.modal header .inline-link{font-size:14px}
+.modal footer.split{display:flex;gap:10px}.modal footer.split .btn:last-child{flex:1}
+fieldset.field{border:0;padding:0;margin:14px 0}fieldset.field legend{padding:0;margin-bottom:8px}
+.swatch{width:14px;height:14px;border-radius:50%;border:1px solid var(--ink);display:inline-block;margin-right:6px;vertical-align:-2px;background:linear-gradient(135deg,#c9b8a6 50%,#8b9a7a 50%)}
+.sw-white{background:#fff}.sw-cream{background:#F5F5DC}

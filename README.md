@@ -46,6 +46,15 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Seller information (2.7):** the seller, platform and condition sit directly under the product name.
 - **Preferences (2.3):** shorter explanations, and enabled preferences are outlined in green.
 
+### Iteration 2 (team feedback)
+
+- **Good On You ratings only on new items.** Second-hand items from Vinted, Depop and eBay show a second-hand explanation and no brand rating.
+- **Sustainable brands.** The Shop screen has a "Sustainable brands" row with only brands rated **Great (5/5)**, using sample ratings. Tap a brand to see its pieces. The filter is now "Sustainable brands only".
+- **Reset filters.** Shop and outfit filters always show a Reset button, at the top and next to "Show pieces".
+- **Baby-pink product cards** on Shop and Saved.
+- **Photo background (Add to wardrobe).** Original, White and Cream now preview instantly. Detection learns the background colours from the photo's edges, so it copes with textured or slightly uneven backgrounds. If it can't find a plain background, it says so and keeps the original.
+- **Demo shop on mobile.** The shop works at phone width, and a "Phone view" button frames it like a phone on a laptop. The extension pop-up switches to a compact layout at phone widths.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |

@@ -7,7 +7,7 @@ var WEARWISE_DATA = (function () {
     {id:'knit',kind:'knit',name:'Oatmeal wool jumper',brand:'Albaray',source:'Depop',seller:'@slowknits',price:24,rrp:75,delivery:3.49,category:'Knitwear',material:'Wool',composition:'Wool',size:'M',condition:'Very good',styles:['Casual','Vintage','Minimal','Cottagecore'],desc:'A soft oatmeal knit with a relaxed silhouette and ribbed cuffs.'},
     {id:'jeans',kind:'jeans',name:'Dark wash straight jeans',brand:'Levi’s',source:'eBay',seller:'denim_depot_uk',price:22,rrp:90,delivery:3.49,category:'Denim',material:'Cotton',composition:'Cotton denim',size:'28',condition:'Good',styles:['Casual','Vintage','Y2K','Streetwear'],desc:'Classic straight-leg denim in a dark indigo wash.'},
     {id:'tee',kind:'tee',name:'Organic cotton tee',brand:'Kowtow',source:'Kowtow',seller:'Kowtow',price:45,rrp:45,delivery:0,category:'Tops',material:'Cotton',composition:'Organic cotton',size:'10',condition:'New',verified:true,rating:5,styles:['Casual','Minimal','Classic'],desc:'A timeless organic cotton tee with a clean, relaxed fit.'},
-    {id:'slip',kind:'dress',name:'Silk slip midi dress',brand:'Reformation',source:'Reformation',seller:'Reformation',price:128,rrp:128,delivery:0,category:'Dresses',material:'Silk',composition:'Silk',size:'10',condition:'New',verified:true,rating:4,styles:['Occasionwear','Minimal','Romantic'],desc:'A fluid midi-length slip dress in a dusty rose shade.'},
+    {id:'slip',kind:'dress',name:'Rose slip midi dress',brand:'People Tree',source:'People Tree',seller:'People Tree',price:95,rrp:95,delivery:0,category:'Dresses',material:'Viscose',composition:'TENCEL™ lyocell',size:'10',condition:'New',verified:true,rating:5,styles:['Occasionwear','Minimal','Romantic'],desc:'A fluid midi-length slip dress in a dusty rose shade.'},
     {id:'olive',kind:'coat',name:'Olive wool overcoat',brand:'& Other Stories',source:'Vinted',seller:'@closet.clearout',price:46,rrp:160,delivery:3.99,category:'Outerwear',material:'Wool',composition:'Recycled wool blend',size:'M',condition:'Excellent',styles:['Smart','Classic','Vintage'],desc:'An olive tailored wool coat, perfect for layering.'},
     {id:'boots',kind:'shoes',name:'Brown leather boots',brand:'Vagabond',source:'Vinted',seller:'@walkthisway',price:38,rrp:120,delivery:3.49,category:'Shoes',material:'Leather',composition:'Leather',size:'UK 5',condition:'Good',styles:['Casual','Vintage','Classic'],desc:'Rich brown leather ankle boots with a comfortable block heel.'},
     {id:'scarf',kind:'scarf',name:'Rust silk scarf',brand:'Vintage',source:'eBay',seller:'retro_rails',price:9,rrp:45,delivery:2.99,category:'Accessories',material:'Silk',composition:'Silk',size:'One size',condition:'Excellent',styles:['Vintage','Classic','Y2K','Cottagecore'],desc:'A rust-toned silk scarf for a little colour and texture.'}
@@ -56,5 +56,7 @@ var WEARWISE_DATA = (function () {
     if (f.material) reasons.push('Matches your ' + p.material.toLowerCase() + ' preference');
     return {ok:true,reasons};
   };
-  return {items, initialWardrobe, kindOf, match, money, total, KEY:'wearwise-research-v1'};
+  /* Sustainable brands shown in the app: new items only, Good On You rating Great (5/5). Sample ratings. */
+  const greatBrands = [...new Set(items.filter(i => i.verified && i.rating === 5).map(i => i.brand))];
+  return {items, initialWardrobe, greatBrands, kindOf, match, money, total, KEY:'wearwise-research-v1'};
 })();

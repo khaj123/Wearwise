@@ -98,6 +98,14 @@
     .card{position:fixed;top:16px;right:16px;width:340px;max-width:calc(100vw - 32px);z-index:2147483647;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033;background:#F2F2E7;border-radius:18px;box-shadow:0 14px 40px rgba(45,32,29,.28);overflow:hidden;animation:in .25s ease-out}
     @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.card{animation:none}}
+    .card.anchored{position:absolute;top:44px;right:12px;width:min(340px,calc(100% - 24px))}
+    .card.compact header{padding:7px 10px 7px 14px}.card.compact .logo{font-size:16px}
+    .card.compact section{padding:10px 12px}.card.compact .tag{margin-bottom:6px}
+    .card.compact img{width:46px;height:52px}.card.compact h3{font-size:15px}
+    .card.compact .price{margin:8px 0;padding:7px 10px}.card.compact .price b{font-size:18px}
+    .card.compact .why,.card.compact .foot,.card.compact .meta:not(.caps){display:none}
+    .card.compact button.btn{padding:8px 14px;font-size:12.5px}
+    @media (max-width:520px){.card:not(.anchored){top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:70vh;overflow:auto}}
     header{display:flex;align-items:center;gap:10px;background:#905560;color:#F5F5DC;padding:10px 12px 10px 16px}
     .logo{font:700 18px Georgia,serif;letter-spacing:-.4px}
     .label{flex:1;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
@@ -124,17 +132,19 @@
     .btn.green-btn{flex:1;background:#526D1B;color:#F5F5DC}
     button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}
     .foot{font-size:11px;padding:8px 16px 12px;opacity:.85}`;
-  let host = null;
+  let host = null, lastShow = null, wasCompact = null;
   const remove = () => { host?.remove(); host = null; };
   const show = (st, product, res) => {
     remove();
+    lastShow = [st, product, res];
     const {alt, owned, original} = res;
     if (!alt && !owned) return;
     host = document.createElement('wearwise-assistant');
     const root = host.attachShadow({mode: 'closed'});
     const saved = alt && (st.saved.includes(alt.item.id) || st.pendingSaves.includes(alt.item.id));
     const a = alt?.item;
-    root.innerHTML = `<style>${CSS}</style><aside class="card" role="dialog" aria-label="wearwise shopping assistant">
+    const anchor = document.querySelector('[data-wearwise-anchor]');
+    root.innerHTML = `<style>${CSS}</style><aside class="card ${anchor ? 'anchored' : ''} ${(wasCompact = (anchor ? anchor.clientWidth : innerWidth) < 520) ? 'compact' : ''}" role="dialog" aria-label="wearwise shopping assistant">
       <header><span class="logo">wearwise</span><span class="label">Assistant</span><button class="x" data-a="close" aria-label="Dismiss">×</button></header>
       ${a ? `<section>
         <span class="tag">${D.total(a) < original ? 'Cheaper + kinder' : 'Kinder choice'}</span>
@@ -161,7 +171,7 @@
         e.target.classList.add('done'); e.target.textContent = 'Saved ✓';
       }
     });
-    document.documentElement.appendChild(host);
+    (anchor || document.documentElement).appendChild(host);
   };
 
   /* ---------- 5. Run on load, on URL changes (single-page shops) and when preferences change ---------- */
@@ -175,6 +185,8 @@
     show(st, product, res);
   };
   run();
+  /* Redraw when the page switches between phone and desktop widths. */
+  new ResizeObserver(() => { if (!host || !lastShow) return; const a = document.querySelector('[data-wearwise-anchor]'); if (((a ? a.clientWidth : innerWidth) < 520) !== wasCompact) show(...lastShow); }).observe(document.querySelector('[data-wearwise-anchor]') || document.documentElement);
   setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000);
   chrome.storage.onChanged.addListener(c => { if (c.prefs || c.notifications || c.wardrobe || c.paused) run(); });
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {
