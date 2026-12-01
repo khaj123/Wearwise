@@ -126,7 +126,7 @@
     .x:hover{background:rgba(245,245,220,.18)}
     section{padding:14px 16px}
     section+section{border-top:1px solid #D6E0C1}
-    .tag{display:inline-block;background:#CC5500;color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;margin-bottom:10px}
+    .tag{display:inline-block;background:#CC5500;color:#F5F5DC;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;margin-bottom:10px}
     .tag.green{background:#526D1B;color:#F5F5DC}
     .row{display:flex;gap:12px;align-items:center}
     img{width:64px;height:72px;object-fit:cover;border-radius:10px;background:#F5F5DC;flex:none}
