@@ -11,8 +11,14 @@
     wardrobe: D.initialWardrobe, saved: [], pendingSaves: [],
     appUrl: 'http://localhost:8000/', linked: false, paused: false
   };
-  const get = () => new Promise(r => chrome.storage.local.get(defaults, r));
-  const set = o => new Promise(r => chrome.storage.local.set(o, r));
+  /* After the extension is reloaded, tabs that were already open keep this old copy running.
+     Chrome then throws "Extension context invalidated", so stop quietly instead. */
+  const timers = [];
+  const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
+  const stop = () => timers.forEach(clearInterval);
+  const safe = fn => new Promise(r => { if (!alive()) { stop(); return r(null); } try { fn(r); } catch { stop(); r(null); } });
+  const get = () => safe(r => chrome.storage.local.get(defaults, r));
+  const set = o => safe(r => chrome.storage.local.set(o, () => r(true)));
 
   /* ---------- 1. Running inside the wearwise app: keep the extension in sync ---------- */
   if (document.querySelector('meta[name="wearwise-app"]')) {
@@ -21,6 +27,7 @@
       let raw;
       try { raw = localStorage.getItem(D.KEY); } catch { return; }
       const st = await get();
+      if (!st) return;
       const appUrl = location.href.split('#')[0];
       let d = null;
       try { d = JSON.parse(raw || 'null'); } catch {}
@@ -40,7 +47,7 @@
       });
     };
     sync();
-    setInterval(sync, 1500);
+    timers.push(setInterval(sync, 1500));
     chrome.storage.onChanged.addListener(c => { if (c.pendingSaves) sync(); });
     return;
   }
@@ -167,6 +174,7 @@
       if (act === 'style') window.open(`${st.appUrl}#inspo=${encodeURIComponent(owned.id)}`, '_blank', 'noopener');
       if (act === 'save' && !e.target.classList.contains('done')) {
         const cur = await get();
+        if (!cur) return;
         await set({pendingSaves: [...new Set([...cur.pendingSaves, a.id])]});
         e.target.classList.add('done'); e.target.textContent = 'Saved ✓';
       }
@@ -179,6 +187,7 @@
   const run = async (force = false) => {
     const product = detect();
     const st = await get();
+    if (!st) return;
     const res = product ? evaluate(st, product) : {alt: null, owned: null};
     current = {product, res};
     if (!product || (!force && dismissedFor === location.href)) { if (!product) remove(); return; }
@@ -187,7 +196,7 @@
   run();
   /* Redraw when the page switches between phone and desktop widths. */
   new ResizeObserver(() => { if (!host || !lastShow) return; const a = document.querySelector('[data-wearwise-anchor]'); if (((a ? a.clientWidth : innerWidth) < 520) !== wasCompact) show(...lastShow); }).observe(document.querySelector('[data-wearwise-anchor]') || document.documentElement);
-  setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000);
+  timers.push(setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000));
   chrome.storage.onChanged.addListener(c => { if (c.prefs || c.notifications || c.wardrobe || c.paused) run(); });
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {
     if (msg.type === 'status') reply({product: current?.product || null, alt: current?.res.alt?.item.name || null, owned: current?.res.owned?.name || null});
