@@ -104,97 +104,55 @@
   const pic = n => (String(n).startsWith('data:') ? n : chrome.runtime.getURL(`assets/${n}.jpg`));
   const CSS = `
     :host{all:initial}
-    .card{position:fixed;top:16px;right:16px;width:340px;max-width:calc(100vw - 32px);z-index:2147483647;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033;background:#F2F2E7;border-radius:18px;box-shadow:0 14px 40px rgba(45,32,29,.28);overflow:hidden;animation:in .25s ease-out}
+    .stack{position:fixed;top:12px;right:12px;width:300px;max-width:calc(100vw - 24px);z-index:2147483647;display:flex;flex-direction:column;gap:10px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033}
+    .stack.anchored{position:absolute;max-width:calc(100% - 24px)}
+    .card{background:#F2F2E7;border:1px solid #905560;border-radius:14px;padding:14px 16px 16px;box-shadow:0 8px 24px rgba(45,32,29,.22);animation:in .25s ease-out}
     @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.card{animation:none}}
-    .card.anchored{position:absolute;right:12px;width:min(340px,calc(100% - 24px))}
-    .mini{all:unset;box-sizing:border-box;display:none;width:100%;cursor:pointer;align-items:center;gap:10px;padding:10px 12px}
-    .mini img{width:40px;height:44px}.mini b{display:block;font-size:13.5px}.mini small{display:block;font-size:12px}
-    .mini .chev{margin-left:auto;font-size:18px;color:#905560}
-    .card.collapsed section,.card.collapsed .foot{display:none}.card.collapsed .mini{display:flex}
-    .card.compact header{padding:7px 10px 7px 14px}.card.compact .logo{font-size:16px}
-    .card.compact section{padding:10px 12px}.card.compact .tag{margin-bottom:6px}
-    .card.compact img{width:46px;height:52px}.card.compact h3{font-size:15px}
-    .card.compact .price{margin:8px 0;padding:7px 10px}.card.compact .price b{font-size:18px}
-    .card.compact .why,.card.compact .foot,.card.compact .meta:not(.caps){display:none}
-    .card.compact button.btn{padding:8px 14px;font-size:12.5px}
-    @media (max-width:520px){.card:not(.anchored){top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:70vh;overflow:auto}}
-    header{display:flex;align-items:center;gap:10px;background:#905560;color:#F5F5DC;padding:10px 12px 10px 16px}
-    .logo{font:700 18px Georgia,serif;letter-spacing:-.4px}
-    .label{flex:1;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
-    .x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:#F5F5DC}
-    .x:hover{background:rgba(245,245,220,.18)}
-    section{padding:14px 16px}
-    section+section{border-top:1px solid #D6E0C1}
-    .tag{display:inline-block;background:#CC5500;color:#F5F5DC;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;margin-bottom:10px}
-    .tag.green{background:#526D1B;color:#F5F5DC}
+    .top{display:flex;align-items:center;justify-content:space-between}
+    .logo{font:700 22px/1 Georgia,"Times New Roman",serif;letter-spacing:-.5px;color:#5C4033}
+    .x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:22px;line-height:1;color:#5C4033}
+    .x:hover{background:#D6E0C1}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:6px 0 10px;opacity:.85}
     .row{display:flex;gap:12px;align-items:center}
-    img{width:64px;height:72px;object-fit:cover;border-radius:10px;background:#F5F5DC;flex:none}
-    h3{margin:0;font:700 17px/1.2 Georgia,serif;color:#5C4033}
-    .meta{font-size:12px;margin:2px 0 0}
-    .meta.caps{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
-    .price{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#F5F5DC;border-radius:12px;padding:10px 12px;margin:12px 0 8px}
-    .price b{font:700 22px Georgia,serif}.price s{font-size:13px}
-    .why{list-style:none;margin:0 0 12px;padding:0;font-size:12.5px}
-    .why li:before{content:"✓ ";color:#526D1B;font-weight:800}
-    .actions{display:flex;gap:8px}
-    button.btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:100px;padding:10px 16px;font-weight:700;font-size:13px}
-    .btn.primary{flex:1;background:#905560;color:#F5F5DC}
-    .btn.ghost{background:#F5F5DC;color:#5C4033;border:1px solid #D6E0C1}
-    .btn.ghost.done{background:#526D1B;color:#F5F5DC;border-color:#526D1B}
-    .btn.green-btn{flex:1;background:#526D1B;color:#F5F5DC}
-    button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}
-    .more{font-size:12px;margin:-4px 0 10px;color:#905560;font-weight:700}
-    .card.compact .more{display:none}
-    .foot{font-size:11px;padding:8px 16px 12px;opacity:.85}`;
-  let host = null, lastShow = null, wasCompact = null;
+    img{width:64px;height:68px;object-fit:cover;border-radius:10px;background:#F5F5DC;flex:none}
+    .name{font-weight:700;font-size:14.5px;margin:0}
+    .sub{font-size:13px;margin:2px 0 0;opacity:.85}
+    .big{font-weight:800;font-size:18px;margin:4px 0 0}
+    .why{list-style:none;margin:12px 0 14px;padding:0;color:#526D1B;font-size:13px;line-height:1.5}
+    .why li:before{content:"✓ "}
+    button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;border-radius:100px;padding:11px 16px;font-weight:700;font-size:14px;background:#905560;color:#F5F5DC}
+    button.btn:hover{filter:brightness(1.06)}
+    button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}`;
+  let host = null;
   const remove = () => { host?.remove(); host = null; };
+  const card = (eyebrow, img, name, sub, big, small, reasons, label, act) => `<article class="card" role="dialog" aria-label="wearwise: ${esc(eyebrow)}">
+      <div class="top"><span class="logo">wearwise</span><button class="x" data-a="close" aria-label="Dismiss">×</button></div>
+      <div class="eyebrow">${esc(eyebrow)}</div>
+      <div class="row"><img src="${esc(img)}" alt=""><div><p class="name">${esc(name)}</p><p class="sub">${esc(sub)}</p><p class="big">${esc(big)}</p>${small ? `<p class="sub">${esc(small)}</p>` : ''}</div></div>
+      <ul class="why">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+      <button class="btn" data-a="${act}">${esc(label)}</button></article>`;
   const show = (st, product, res) => {
     remove();
-    lastShow = [st, product, res];
-    const {alt, owned, original} = res;
+    const {alt, owned} = res;
     if (!alt && !owned) return;
+    const a = alt?.item;
     host = document.createElement('wearwise-assistant');
     const root = host.attachShadow({mode: 'closed'});
-    const saved = alt && (st.saved.includes(alt.item.id) || st.pendingSaves.includes(alt.item.id));
-    const a = alt?.item;
     const anchor = document.querySelector('[data-wearwise-anchor]');
-    wasCompact = (anchor ? anchor.clientWidth : innerWidth) < 520;
-    /* Sit below the shop's header so its menu stays usable; on phone widths start as a small notification bar. */
-    const hdr = anchor && anchor.querySelector('header');
-    const top = hdr ? hdr.offsetTop + hdr.offsetHeight + 10 : 12;
-    const summary = a ? `Cheaper option · ${D.money(D.total(a))} delivered` : 'You already own something similar';
-    const sub = a ? `${a.name}${owned ? ' · you own one too' : ''}` : owned.name;
-    root.innerHTML = `<style>${CSS}</style><aside style="${anchor ? `top:${top}px` : ''}" class="card ${anchor ? 'anchored' : ''} ${wasCompact ? 'compact collapsed' : ''}" role="dialog" aria-label="wearwise shopping assistant">
-      <header><span class="logo">wearwise</span><span class="label">Assistant</span><button class="x" data-a="close" aria-label="Dismiss">×</button></header>
-      <button class="mini" data-a="expand" aria-label="Show wearwise suggestion"><img src="${esc(pic(a ? a.id : owned.img))}" alt=""><span><b>${esc(summary)}</b><small>${esc(sub)}</small></span><span class="chev">⌄</span></button>
-      ${a ? `<section>
-        <span class="tag">${D.total(a) < original ? 'Cheaper + kinder' : 'Kinder choice'}</span>
-        <div class="row"><img src="${esc(pic(a.id))}" alt=""><div><h3>${esc(a.name)}</h3><p class="meta caps">${esc(a.brand)} · ${esc(a.source)}</p><p class="meta">${esc(a.condition)} · ${esc(a.material.toLowerCase())}</p></div></div>
-        <div class="price"><span><b>${D.money(D.total(a))}</b> delivered</span><s>${D.money(original)}</s></div>
-        <ul class="why">${alt.m.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-        ${res.more ? `<p class="more">+ ${res.more} more cheaper option${res.more > 1 ? 's' : ''} in your wearwise notifications</p>` : ''}
-        <div class="actions"><button class="btn primary" data-a="view">View in app</button><button class="btn ghost ${saved ? 'done' : ''}" data-a="save">${saved ? 'Saved ✓' : 'Save'}</button></div>
-      </section>` : ''}
-      ${owned ? `<section>
-        <span class="tag green">Already in your wardrobe</span>
-        <div class="row"><img src="${esc(pic(owned.img))}" alt=""><div><h3>${esc(owned.name)}</h3><p class="meta">You own something similar. Rewear it, no need to buy.</p></div></div>
-        <div class="actions" style="margin-top:12px"><button class="btn green-btn" data-a="style">Style it · outfit inspiration</button></div>
-      </section>` : ''}
-      <p class="foot">Based on your wearwise preferences. Sample data for a research prototype.</p>
-    </aside>`;
-    root.addEventListener('click', async e => {
+    const reasons = a ? [...alt.m.reasons, ...(res.more ? [`${res.more} more cheaper option${res.more > 1 ? 's' : ''} in the app`] : [])] : [];
+    root.innerHTML = `<style>${CSS}</style><div class="stack ${anchor ? 'anchored' : ''}">
+      ${a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, D.money(a.price), `${D.money(D.total(a))} delivered`, reasons, 'View in app', 'view') : ''}
+      ${owned ? card('Already yours', pic(owned.img), owned.name, 'Already in your wardrobe', 'Free to rewear', '', ['Similar item already owned', 'Style it instead of buying new'], 'View outfit inspiration', 'style') : ''}
+    </div>`;
+    root.addEventListener('click', e => {
       const act = e.target.closest('[data-a]')?.dataset.a;
-      if (act === 'close') { dismissedFor = location.href; remove(); }
-      if (act === 'expand') root.querySelector('.card').classList.remove('collapsed');
+      if (act === 'close') {
+        e.target.closest('.card').remove();
+        if (!root.querySelector('.card')) { dismissedFor = location.href; remove(); }
+      }
       if (act === 'view') window.open(`${st.appUrl}#product=${a.id}`, '_blank', 'noopener');
       if (act === 'style') window.open(`${st.appUrl}#inspo=${encodeURIComponent(owned.id)}`, '_blank', 'noopener');
-      if (act === 'save' && !e.target.classList.contains('done')) {
-        const cur = await get();
-        if (!cur) return;
-        await set({pendingSaves: [...new Set([...cur.pendingSaves, a.id])]});
-        e.target.classList.add('done'); e.target.textContent = 'Saved ✓';
-      }
     });
     (anchor || document.documentElement).appendChild(host);
   };
@@ -226,8 +184,6 @@
     record(product, res);
   };
   run();
-  /* Redraw when the page switches between phone and desktop widths. */
-  new ResizeObserver(() => { if (!host || !lastShow) return; const a = document.querySelector('[data-wearwise-anchor]'); if (((a ? a.clientWidth : innerWidth) < 520) !== wasCompact) show(...lastShow); }).observe(document.querySelector('[data-wearwise-anchor]') || document.documentElement);
   timers.push(setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000));
   chrome.storage.onChanged.addListener(c => { if (c.prefs || c.notifications || c.wardrobe || c.paused) run(); });
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {

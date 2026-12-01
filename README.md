@@ -30,7 +30,7 @@ The `extension/` folder is a working Chrome/Edge extension (Manifest V3). It sho
 4. Open `http://localhost:8000/demo/store.html`, a fictional shop with a trench coat, a linen shirt and a hoodie. A pop-up appears at the top right when:
    - a cheaper, kinder alternative passes **every** preference you turned on (same rules as the in-app preview), and/or
    - you **already own** something similar. **Style it** goes straight to outfit inspiration for that piece (user feedback, slide 109).
-5. **View in app** opens the product in wearwise. **Save** adds it to the app wishlist the next time the app tab is open. **×** dismisses it for that page.
+5. The pop-up appears in the top-right corner. **View in app** opens the cheaper option in wearwise, **View outfit inspiration** opens Inspo for the piece you own, and **×** dismisses a card.
 
 The toolbar icon shows what was found on the current page, your synced preferences, and a switch to pause pop-ups. On other shops, the extension reads standard schema.org `Product` data (or product meta tags) and only reacts to clothing in GBP. Alternatives come from the sample catalogue in `data.js`, not live listings.
 
@@ -61,13 +61,17 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Notifications in the app.** Every pop-up the extension shows is also saved to the app's **bell** (top right of Shop), with a "new" count. The list shows the shop product, the cheaper option (View) and anything you already own (Style it), plus today's morning outfit alert.
 - **Cheaper option on product pages.** Product pages in the app show a "Cheaper option" banner when a cheaper item of the same type matches your preferences.
 - **In-app preview covers every product.** You → Browser shopping assistant lets you pick any demo-shop product.
-- **Phone view is the user's choice.** It stays on while you move between products, and after reloads, until you switch it off. The pop-up sits below the shop menu, and on phone widths it starts as a small notification bar that expands when tapped.
+- **Phone view is the user's choice.** It stays on while you move between products, and after reloads, until you switch it off. 
 
 ### Iteration 4
 
 - **Colours:** the slide 108 palette is applied strictly. Product cards are #905560 with a cream image area and cream text.
 - **Shop:** the "Sustainable brands" row is removed. The "Sustainable brands only" filter stays.
 - **Learning your taste (Inspo):** after two or more kept outfits, a panel appears, e.g. "You lean minimal — showing more of that, less tailored." Kept outfits add to their style tags and passed outfits subtract. Outfits you haven't seen yet that match your taste are shown first.
+
+### Iteration 5
+
+- **Extension pop-up redesigned** to match the team's notification design, pinned to the top-right corner. A "Cheaper · kinder" card shows the alternative, its price and delivered total, green ✓ reasons and **View in app**. An "Already yours" card shows the owned piece, "Free to rewear" and **View outfit inspiration**. When both apply, the cards stack.
 
 ## Screen map and functionality
 

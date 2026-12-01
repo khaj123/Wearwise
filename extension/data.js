@@ -69,7 +69,7 @@ var WEARWISE_DATA = (function () {
     if (f.material && (!f.materials?.length || !f.materials.includes(p.material))) return {ok:false,reason:'The alternative does not match your selected materials.'};
     const reasons = [];
     if (total(p) < original) reasons.push(`${money(original - total(p))} cheaper including delivery`);
-    reasons.push(p.verified ? 'Verified sustainable brand' : 'Second-hand · nothing newly made');
+    reasons.push(p.verified ? 'Verified sustainable brand' : 'Second-hand');
     if (f.style) reasons.push('Matches your ' + f.styles.find(s => p.styles.includes(s)) + ' style');
     if (f.material) reasons.push('Matches your ' + p.material.toLowerCase() + ' preference');
     return {ok:true,reasons};
