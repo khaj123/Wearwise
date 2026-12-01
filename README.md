@@ -63,6 +63,12 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **In-app preview covers every product.** You → Browser shopping assistant lets you pick any demo-shop product.
 - **Phone view is the user's choice.** It stays on while you move between products, and after reloads, until you switch it off. The pop-up sits below the shop menu, and on phone widths it starts as a small notification bar that expands when tapped.
 
+### Iteration 4
+
+- **Colours:** the slide 108 palette is applied strictly. Product cards are #905560 with a cream image area and cream text.
+- **Shop:** the "Sustainable brands" row is removed. The "Sustainable brands only" filter stays.
+- **Learning your taste (Inspo):** after two or more kept outfits, a panel appears, e.g. "You lean minimal — showing more of that, less tailored." Kept outfits add to their style tags and passed outfits subtract. Outfits you haven't seen yet that match your taste are shown first.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |

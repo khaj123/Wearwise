@@ -70,3 +70,10 @@ fieldset.field{border:0;padding:0;margin:14px 0}fieldset.field legend{padding:0;
 .brand-card.on{background:var(--green);border-color:var(--plum);color:var(--cream)}.brand-card.on .rating-mini,.brand-card.on .small{color:var(--cream)}.brand-card.on .brand-mark{background:var(--cream);color:var(--green)}
 .style-choice.on .icon,.chip.on .icon{color:var(--cream)}
 .pref-card.is-on{border-color:var(--plum)}
+/* Learning your taste (Inspo) */
+.panel.taste{background:var(--sage);border:0;border-radius:20px;padding:16px 18px;margin:14px 0 4px}
+.panel.taste .eyebrow{color:var(--green);font-size:12px;letter-spacing:.16em;margin-bottom:6px;opacity:1}
+.panel.taste p{color:var(--ink);font-size:15px}
+.panel.taste.fresh{animation:taste-in .45s ease-out}
+@keyframes taste-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.taste.fresh{animation:none}}
