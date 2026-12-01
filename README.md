@@ -84,6 +84,11 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Inspo:** ♥ sends the card flying right with a green "Outfit kept" message, and ✕ sends it left with an orange "Outfit passed" message. You can also drag the card with a mouse or finger; a KEPT or PASSED stamp fades in as you drag. "Learning your taste" appears below the ♥ / ✕ buttons after two kept outfits.
 - **Wardrobe photos:** after uploading, drag over the photo to highlight the item. White or Cream then cleans it up into a square, product-style photo. Plain backgrounds use colour detection, which works offline. Busy photos, such as someone wearing the item, use Google MediaPipe's clothing segmentation (Apache-2.0). It loads from the web on first use: about 16 MB, from cdn.jsdelivr.net and storage.googleapis.com.
 
+### Iteration 8
+
+- **Photo finishing touches** (Add to wardrobe, after White or Cream): an Erase brush rubs out leftovers like skin or another garment, and Restore brings them back. There's a brush size slider, Undo, and a Shadow switch. The item is re-centred automatically, with a soft studio background and drop shadow, so uploads look like the other product photos. Changing between White and Cream keeps your edits. Small stray specks are removed automatically.
+- **Notifications on phones:** small square cards in the top-right corner, with the photo and the cheaper price highlighted in an orange tag ("Free" in green for pieces you own). On desktop, the delivered price is also highlighted in orange.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |

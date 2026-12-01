@@ -112,3 +112,10 @@ fieldset.field{border:0;padding:0;margin:14px 0}fieldset.field legend{padding:0;
 .bg-result{display:flex;gap:14px;align-items:center;background:var(--sage);border-radius:16px;padding:10px;margin-top:6px}
 .bg-result img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--cream)}
 .bg-choice .chip{display:inline-flex;align-items:center;gap:2px}
+/* Iteration 8: photo finishing touches */
+.editor{background:var(--sage);border-radius:16px;padding:12px;margin-top:8px}
+.editor .eyebrow{color:var(--green)}
+#edit-canvas{display:block;width:100%;aspect-ratio:1;border-radius:12px;margin:10px 0;touch-action:none;cursor:crosshair;background:var(--cream)}
+.editor .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.brush-size{display:flex;align-items:center;gap:6px}.brush-size input{accent-color:var(--green);width:90px}
+.sel-wrap:has(.editor) .sel-area img{max-height:240px}

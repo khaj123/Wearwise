@@ -120,19 +120,22 @@
     .sub{font-size:13px;margin:2px 0 0;opacity:.85}
     .big{font-weight:800;font-size:18px;margin:4px 0 0}
     .pricebox{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F5F5DC;border:1px solid #D6E0C1;border-radius:12px;padding:8px 12px;margin-top:12px}
-    .now{font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033}.now small{font-size:12px;font-weight:600;margin-left:4px}
-    .was{font-size:12px;text-align:right;line-height:1.5}.was s{opacity:.8}
-    .save{display:inline-block;background:#CC5500;color:#F5F5DC;font-weight:800;font-size:12px;border-radius:20px;padding:2px 8px}
-    /* Phone width: small banner like a real phone notification; tap to open */
-    .stack.phone{top:8px;right:8px;width:calc(100% - 16px);max-width:none;gap:6px}
-    .phone .card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 46px;gap:2px 10px;align-items:center;background:#F2F2E7;border:1px solid #905560;border-radius:18px;padding:9px 12px;box-shadow:0 6px 18px rgba(45,32,29,.25);cursor:pointer;animation:drop .3s ease-out}
-    @keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
-    .phone .bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-    .phone .app{width:16px;height:16px;border-radius:5px;background:#905560;color:#F5F5DC;display:grid;place-items:center;font:700 11px Georgia,serif;text-transform:none}
-    .phone .bar .x{margin-left:auto;width:20px;height:20px;font-size:16px}
-    .phone .t{font-weight:700;font-size:13px;line-height:1.25}
-    .phone .p{font-size:12.5px;line-height:1.3}.phone .p b{font-size:15px;color:#5C4033}
-    .phone img{width:46px;height:46px;border-radius:9px;grid-row:2/4;grid-column:2}
+    .now{font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#F5F5DC;background:#CC5500;border-radius:10px;padding:6px 10px}.now small{color:#F5F5DC}.now small{font-size:12px;font-weight:600;margin-left:4px}
+    .was{font-size:12px;text-align:right;line-height:1.6;flex:none}.was s{opacity:.8}
+    .save{display:inline-block;white-space:nowrap;background:#CC5500;color:#F5F5DC;font-weight:800;font-size:12px;border-radius:20px;padding:2px 8px}
+    /* Phone width: small square cards in the top-right corner; tap to open */
+    .stack.phone{top:8px;right:8px;left:auto;width:158px;max-width:none;gap:8px}
+    .phone .card{all:unset;box-sizing:border-box;display:block;width:158px;background:#F2F2E7;border:1px solid #905560;border-radius:18px;padding:8px;box-shadow:0 8px 22px rgba(45,32,29,.28);cursor:pointer;animation:drop .3s ease-out}
+    @keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
+    .phone .bar{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;margin:0 0 6px 2px}
+    .phone .app{width:15px;height:15px;border-radius:5px;background:#905560;color:#F5F5DC;display:grid;place-items:center;font:700 10px Georgia,serif;text-transform:none}
+    .phone .bar .x{margin-left:auto;width:20px;height:20px;font-size:15px}
+    .phone .pic{position:relative}
+    .phone img{display:block;width:100%;height:112px;border-radius:12px;object-fit:cover;background:#F5F5DC}
+    .phone .hi{position:absolute;left:6px;bottom:6px;background:#CC5500;color:#F5F5DC;border-radius:10px;padding:4px 8px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+    .phone .hi.own{background:#526D1B;font-size:12px}
+    .phone .t{font-weight:700;font-size:12.5px;line-height:1.25;margin:7px 2px 1px}
+    .phone .p{font-size:11.5px;line-height:1.3;margin:0 2px}.phone .p b{color:#CC5500}
     .why{list-style:none;margin:12px 0 14px;padding:0;color:#526D1B;font-size:13px;line-height:1.5}
     .why li:before{content:"✓ "}
     button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;border-radius:100px;padding:11px 16px;font-weight:700;font-size:14px;background:#905560;color:#F5F5DC}
@@ -148,9 +151,10 @@
       ${price ? `<div class="pricebox"><span class="now">${esc(price.now)}<small>delivered</small></span><span class="was"><s>${esc(price.was)}</s><br><span class="save">Save ${esc(price.save)}</span></span></div>` : ''}
       <ul class="why">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       <button class="btn" data-a="${act}">${esc(label)}</button></article>`;
-  const banner = (title, img, line, act) => `<article class="card" role="dialog" aria-label="wearwise notification" data-a="${act}">
-      <div class="bar"><span class="app">w</span>wearwise · now<button class="x" data-a="close" aria-label="Dismiss">×</button></div>
-      <div class="t">${esc(title)}</div><img src="${esc(img)}" alt=""><div class="p">${line}</div></article>`;
+  const banner = (eyebrow, img, highlight, own, title, line, act) => `<article class="card" role="dialog" aria-label="wearwise notification: ${esc(title)}" data-a="${act}">
+      <div class="bar"><span class="app">w</span>${esc(eyebrow)}<button class="x" data-a="close" aria-label="Dismiss">×</button></div>
+      <div class="pic"><img src="${esc(img)}" alt=""><span class="hi ${own ? 'own' : ''}">${esc(highlight)}</span></div>
+      <div class="t">${esc(title)}</div><div class="p">${line}</div></article>`;
   const show = (st, product, res) => {
     remove();
     const {alt, owned} = res;
@@ -164,8 +168,8 @@
     lastShow = [st, product, res]; wasPhone = phone;
     const price = a && {now: D.money(D.total(a)), was: D.money(res.original), save: D.money(res.original - D.total(a))};
     root.innerHTML = `<style>${CSS}</style><div class="stack ${anchor ? 'anchored' : ''} ${phone ? 'phone' : ''}">${phone
-      ? (a ? banner(`Cheaper option: ${a.name}`, pic(a.id), `<b>${esc(price.now)}</b> delivered · save ${esc(price.save)}`, 'view') : '') +
-        (owned ? banner(`You already own: ${owned.name}`, pic(owned.img), 'Free to rewear. Tap for outfit ideas.', 'style') : '')
+      ? (a ? banner('Cheaper option', pic(a.id), price.now, false, a.name, `<b>Save ${esc(price.save)}</b> · delivered`, 'view') : '') +
+        (owned ? banner('Already yours', pic(owned.img), 'Free', true, owned.name, 'Rewear it · tap for outfits', 'style') : '')
       : (a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, '', price, reasons, 'View in app', 'view') : '') +
         (owned ? card('Already yours', pic(owned.img), owned.name, 'Already in your wardrobe', 'Free to rewear', null, ['Similar item already owned', 'Style it instead of buying new'], 'View outfit inspiration', 'style') : '')}
     </div>`;
