@@ -135,6 +135,19 @@
     .phone .hi{position:absolute;left:6px;bottom:6px;background:#CC5500;color:#F5F5DC;border-radius:10px;padding:4px 8px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.18)}
     .phone .hi.own{background:#526D1B;font-size:12px}
     .phone .t{font-weight:700;font-size:12.5px;line-height:1.25;margin:7px 2px 1px}
+    /* Compact desktop cards: two stacked cards (with their buttons) fit on a laptop screen; scroll if the window is very short */
+    .stack:not(.phone){max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:thin}
+    .stack.anchored:not(.phone){max-height:calc(100vh - 24px)}
+    .stack:not(.phone) .card{padding:11px 14px 13px}
+    .stack:not(.phone) .logo{font-size:19px}
+    .stack:not(.phone) .x{width:26px;height:26px;font-size:20px}
+    .stack:not(.phone) .eyebrow{margin:3px 0 8px;font-size:10.5px}
+    .stack:not(.phone) img{width:52px;height:56px}
+    .stack:not(.phone) .name{font-size:14px}.stack:not(.phone) .sub{font-size:12.5px}.stack:not(.phone) .big{font-size:16px;margin-top:2px}
+    .stack:not(.phone) .pricebox{margin-top:9px;padding:6px 10px}
+    .stack:not(.phone) .now{font-size:20px;padding:5px 9px}
+    .stack:not(.phone) .why{margin:8px 0 10px;font-size:12.5px;line-height:1.45}
+    .stack:not(.phone) button.btn{padding:9px 14px;font-size:13.5px}
     .phone .p{font-size:11.5px;line-height:1.3;margin:0 2px}.phone .p b{color:#CC5500}
     .why{list-style:none;margin:12px 0 14px;padding:0;color:#526D1B;font-size:13px;line-height:1.5}
     .why li:before{content:"✓ "}
