@@ -87,7 +87,7 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 ### Iteration 8
 
 - **Photo finishing touches** (Add to wardrobe, after White or Cream): an Erase brush rubs out leftovers like skin or another garment, and Restore brings them back. There's a brush size slider, Undo, and a Shadow switch. The item is re-centred automatically, with a soft studio background and drop shadow, so uploads look like the other product photos. Changing between White and Cream keeps your edits. Small stray specks are removed automatically.
-- **Notifications on phones:** small square cards in the top-right corner, with the photo and the cheaper price highlighted in an orange tag ("Free" in green for pieces you own). On desktop, the delivered price is also highlighted in orange.
+- **Notifications on phones:** the same card design as on desktop, scaled down, in the top-right corner below the page's top bar: product photo, highlighted price, ✓ reasons and the button. The delivered price is highlighted in orange.
 
 ### Iteration 9
 

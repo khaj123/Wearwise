@@ -123,18 +123,18 @@
     .now{font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#F5F5DC;background:#CC5500;border-radius:10px;padding:6px 10px}.now small{color:#F5F5DC}.now small{font-size:12px;font-weight:600;margin-left:4px}
     .was{font-size:12px;text-align:right;line-height:1.6;flex:none}.was s{opacity:.8}
     .save{display:inline-block;white-space:nowrap;background:#CC5500;color:#F5F5DC;font-weight:800;font-size:12px;border-radius:20px;padding:2px 8px}
-    /* Phone width: small square cards in the top-right corner; tap to open */
-    .stack.phone{top:8px;right:8px;left:auto;width:158px;max-width:none;gap:8px}
-    .phone .card{all:unset;box-sizing:border-box;display:block;width:158px;background:#F2F2E7;border:1px solid #905560;border-radius:18px;padding:8px;box-shadow:0 8px 22px rgba(45,32,29,.28);cursor:pointer;animation:drop .3s ease-out}
-    @keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
-    .phone .bar{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;margin:0 0 6px 2px}
-    .phone .app{width:15px;height:15px;border-radius:5px;background:#905560;color:#F5F5DC;display:grid;place-items:center;font:700 10px Georgia,serif;text-transform:none}
-    .phone .bar .x{margin-left:auto;width:20px;height:20px;font-size:15px}
-    .phone .pic{position:relative}
-    .phone img{display:block;width:100%;height:112px;border-radius:12px;object-fit:cover;background:#F5F5DC}
-    .phone .hi{position:absolute;left:6px;bottom:6px;background:#CC5500;color:#F5F5DC;border-radius:10px;padding:4px 8px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-    .phone .hi.own{background:#526D1B;font-size:12px}
-    .phone .t{font-weight:700;font-size:12.5px;line-height:1.25;margin:7px 2px 1px}
+    /* Phone width: the same card design, scaled down, top-right below the page's top bar */
+    .stack.phone{right:8px;left:auto;width:min(258px,calc(100% - 16px));max-width:none;gap:8px;max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none}
+    .phone .card{padding:9px 11px 11px;border-radius:14px}
+    .phone .logo{font-size:16px}.phone .x{width:22px;height:22px;font-size:17px}
+    .phone .eyebrow{font-size:9.5px;margin:2px 0 7px}
+    .phone img{width:46px;height:50px;border-radius:8px}
+    .phone .row{gap:9px}.phone .name{font-size:12.5px}.phone .sub{font-size:11px}.phone .big{font-size:14px;margin-top:1px}
+    .phone .pricebox{margin-top:8px;padding:5px 8px;border-radius:10px}
+    .phone .now{font-size:16px;padding:4px 7px;border-radius:8px}.phone .now small{font-size:10px}
+    .phone .was{font-size:10.5px}.phone .save{font-size:10.5px;padding:1px 6px}
+    .phone .why{margin:7px 0 8px;font-size:11.5px;line-height:1.4}
+    .phone button.btn{padding:7px 12px;font-size:12px}
     /* Compact desktop cards: two stacked cards (with their buttons) fit on a laptop screen; scroll if the window is very short */
     .stack:not(.phone){max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:thin}
     .stack.anchored:not(.phone){max-height:calc(100vh - 24px)}
@@ -164,10 +164,6 @@
       ${price ? `<div class="pricebox"><span class="now">${esc(price.now)}<small>delivered</small></span><span class="was"><s>${esc(price.was)}</s><br><span class="save">Save ${esc(price.save)}</span></span></div>` : ''}
       <ul class="why">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       <button class="btn" data-a="${act}">${esc(label)}</button></article>`;
-  const banner = (eyebrow, img, highlight, own, title, line, act) => `<article class="card" role="dialog" aria-label="wearwise notification: ${esc(title)}" data-a="${act}">
-      <div class="bar"><span class="app">w</span>${esc(eyebrow)}<button class="x" data-a="close" aria-label="Dismiss">×</button></div>
-      <div class="pic"><img src="${esc(img)}" alt=""><span class="hi ${own ? 'own' : ''}">${esc(highlight)}</span></div>
-      <div class="t">${esc(title)}</div><div class="p">${line}</div></article>`;
   const show = (st, product, res) => {
     remove();
     const {alt, owned} = res;
@@ -180,10 +176,9 @@
     const phone = (anchor ? anchor.clientWidth : innerWidth) < 520;
     lastShow = [st, product, res]; wasPhone = phone;
     const price = a && {now: D.money(D.total(a)), was: D.money(res.original), save: D.money(res.original - D.total(a))};
-    root.innerHTML = `<style>${CSS}</style><div class="stack ${anchor ? 'anchored' : ''} ${phone ? 'phone' : ''}">${phone
-      ? (a ? banner('Cheaper option', pic(a.id), price.now, false, a.name, `<b>Save ${esc(price.save)}</b> · delivered`, 'view') : '') +
-        (owned ? banner('Already yours', pic(owned.img), 'Free', true, owned.name, 'Rewear it · tap for outfits', 'style') : '')
-      : (a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, '', price, reasons, 'View in app', 'view') : '') +
+    const bar = anchor && anchor.querySelector('.banner');
+    const top = bar ? bar.offsetTop + bar.offsetHeight + 8 : (phone ? 8 : 12);
+    root.innerHTML = `<style>${CSS}</style><div style="top:${top}px" class="stack ${anchor ? 'anchored' : ''} ${phone ? 'phone' : ''}">${(a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, '', price, reasons, 'View in app', 'view') : '') +
         (owned ? card('Already yours', pic(owned.img), owned.name, 'Already in your wardrobe', 'Free to rewear', null, ['Similar item already owned', 'Style it instead of buying new'], 'View outfit inspiration', 'style') : '')}
     </div>`;
     root.addEventListener('click', e => {
