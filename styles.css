@@ -77,3 +77,12 @@ fieldset.field{border:0;padding:0;margin:14px 0}fieldset.field legend{padding:0;
 .panel.taste.fresh{animation:taste-in .45s ease-out}
 @keyframes taste-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.panel.taste.fresh{animation:none}}
+/* Iteration 6: cream product cards that turn #905560 on hover or keyboard focus */
+.product-card,.listcard{background:var(--cream);color:var(--ink);border:1px solid var(--sage);transition:background-color .18s,color .18s,border-color .18s,transform .15s,box-shadow .15s}
+.product-card .photo-wrap,.listcard img{background:var(--bg)}
+.product-card h3,.product-card .meta,.product-card .price,.product-card .total-label,.listcard h3,.listcard .meta,.listcard .price,.listcard .small{color:var(--ink);transition:color .18s}
+.listcard .heart{color:var(--plum)}.listcard .heart.saved .icon{fill:var(--plum)}
+.heart{border-color:var(--sage)}
+.product-card:hover,.product-card:focus-within,.listcard:hover,.listcard:focus-within{background:var(--plum);border-color:var(--plum)}
+.product-card:hover :is(h3,.meta,.price,.total-label),.product-card:focus-within :is(h3,.meta,.price,.total-label),.listcard:hover :is(h3,.meta,.price,.small),.listcard:focus-within :is(h3,.meta,.price,.small){color:var(--cream)}
+.listcard:hover .heart,.listcard:focus-within .heart{color:var(--cream)}.listcard:hover .heart.saved .icon,.listcard:focus-within .heart.saved .icon{fill:var(--cream)}

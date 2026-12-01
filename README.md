@@ -73,6 +73,11 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 
 - **Extension pop-up redesigned** to match the team's notification design, pinned to the top-right corner. A "Cheaper · kinder" card shows the alternative, its price and delivered total, green ✓ reasons and **View in app**. An "Already yours" card shows the owned piece, "Free to rewear" and **View outfit inspiration**. When both apply, the cards stack.
 
+### Iteration 6
+
+- **Product cards** are cream (#F5F5DC) with brown text, and turn #905560 with cream text on hover or keyboard focus.
+- **Filter wording:** "Sustainable brands only: new items from brands rated by Good On You".
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |
