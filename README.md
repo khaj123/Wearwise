@@ -55,6 +55,14 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Photo background (Add to wardrobe).** Original, White and Cream now preview instantly. Detection learns the background colours from the photo's edges, so it copes with textured or slightly uneven backgrounds. If it can't find a plain background, it says so and keeps the original.
 - **Demo shop on mobile.** The shop works at phone width, and a "Phone view" button frames it like a phone on a laptop. The extension pop-up switches to a compact layout at phone widths.
 
+### Iteration 3 (notifications everywhere)
+
+- **More clothing.** The app catalogue has 14 pieces: new second-hand hoodie, tea dress, slip dress, camel coat and tee, plus MUD Jeans, rated Great. The demo shop has 9 products (trench, shirt, hoodie, knit, jeans, two dresses, boots, scarf). Each has at least one cheaper second-hand option, and 7 of them also match something in the starter wardrobe. Extra product photos are recoloured versions of the originals (`assets/*_sage`, `*_black` and so on).
+- **Notifications in the app.** Every pop-up the extension shows is also saved to the app's **bell** (top right of Shop), with a "new" count. The list shows the shop product, the cheaper option (View) and anything you already own (Style it), plus today's morning outfit alert.
+- **Cheaper option on product pages.** Product pages in the app show a "Cheaper option" banner when a cheaper item of the same type matches your preferences.
+- **In-app preview covers every product.** You → Browser shopping assistant lets you pick any demo-shop product.
+- **Phone view is the user's choice.** It stays on while you move between products, and after reloads, until you switch it off. The pop-up sits below the shop menu, and on phone widths it starts as a small notification bar that expands when tapped.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |

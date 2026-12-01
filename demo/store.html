@@ -5,33 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NORTHLANE — demo shop</title>
 <link rel="icon" href="data:,">
+<script src="../data.js"></script>
 <script>
   /* A fictional high-street shop for testing the wearwise extension. Not a real retailer.
-     Each product page publishes standard schema.org Product data, like real shops do. */
-  const products = {
-    trench: {name: 'Long belted trench coat', price: 59.99, img: 'coat', material: '68% cotton, 32% polyester', desc: 'A long double-breasted trench with a tie belt.'},
-    shirt: {name: 'Linen blend relaxed shirt', price: 35.99, img: 'original', material: '55% linen, 45% viscose', desc: 'A relaxed shirt in a breathable linen blend.'},
-    hoodie: {name: 'Grey cotton hoodie', price: 30, img: 'hoodie', material: '80% cotton, 20% polyester', desc: 'A soft brushed-back hoodie with a kangaroo pocket.'}
-  };
-  const id = new URLSearchParams(location.search).get('item') || 'trench';
-  const P = products[id] || products.trench;
-  const ld = document.createElement('script');
-  ld.type = 'application/ld+json';
-  ld.textContent = JSON.stringify({'@context': 'https://schema.org', '@type': 'Product', name: P.name, material: P.material,
-    brand: {'@type': 'Brand', name: 'Northlane'},
-    offers: {'@type': 'Offer', price: P.price.toFixed(2), priceCurrency: 'GBP', availability: 'https://schema.org/InStock'}});
-  document.head.appendChild(ld);
+     Products come from data.js. Each product page publishes standard schema.org Product data, like real shops do. */
+  const params = new URLSearchParams(location.search);
+  const products = WEARWISE_DATA.retail;
+  const P = products.find(p => p.id === params.get('item')) || null;   // null = shop home (product grid)
+  /* Phone view is the user's choice: kept in the URL (and remembered) until they switch it off. */
+  let phone = params.has('view') ? params.get('view') === 'phone' : (() => { try { return localStorage.getItem('northlane-view') === 'phone'; } catch { return false; } })();
+  if (P) {
+    const ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({'@context': 'https://schema.org', '@type': 'Product', name: P.name, material: P.material,
+      brand: {'@type': 'Brand', name: 'Northlane'},
+      offers: {'@type': 'Offer', price: P.price.toFixed(2), priceCurrency: 'GBP', availability: 'https://schema.org/InStock'}});
+    document.head.appendChild(ld);
+  }
 </script>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#faf8f4;color:#2b2622;font:15px/1.5 "Helvetica Neue",Arial,sans-serif}
-  .banner{background:#2b2622;color:#f3efe8;text-align:center;font-size:12px;padding:8px 16px}
+  a{color:inherit}
+  #page{position:relative;background:#faf8f4}
+  .banner{background:#2b2622;color:#f3efe8;text-align:center;font-size:12px;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .banner button{border:1px solid #f3efe8;background:none;color:inherit;border-radius:20px;padding:4px 12px;font:inherit;cursor:pointer}
+  .banner button[aria-pressed=true]{background:#f3efe8;color:#2b2622}
   header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;border-bottom:1px solid #e7e1d8}
-  .logo{font-weight:700;letter-spacing:.35em;font-size:18px}
-  nav a{margin-left:20px;color:inherit;text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .logo{font-weight:700;letter-spacing:.35em;font-size:18px;text-decoration:none}
+  nav{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+  nav a{color:inherit;text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding-bottom:2px}
   nav a[aria-current]{border-bottom:2px solid currentColor}
-  main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;max-width:1100px;margin:32px auto;padding:0 32px}
-  main img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:#eee}
+  .product{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;max-width:1100px;margin:32px auto;padding:0 32px}
+  .product img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:#eee}
   .brand{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#7a7067}
   h1{font:400 38px/1.15 Georgia,serif;margin:8px 0 12px}
   .price{font-size:22px;font-weight:700;margin:0 0 6px}
@@ -39,48 +45,68 @@
   .buttons button{border:1px solid #2b2622;border-radius:100px;padding:13px 26px;font:600 14px Arial,sans-serif;cursor:pointer;background:#fff}
   .buttons button.dark{background:#2b2622;color:#fff}
   .note{margin-top:28px;font-size:12px;color:#7a7067;border-top:1px solid #e7e1d8;padding-top:14px}
-  .banner button{margin-left:10px;border:1px solid #f3efe8;background:none;color:inherit;border-radius:20px;padding:3px 10px;font:inherit;cursor:pointer}
-  #page{position:relative}
-  /* Mobile layout: real phones, or the "Phone view" toggle on a laptop */
-  @media(max-width:760px){.mobile-off{display:none}}
+  .home{max-width:1100px;margin:28px auto;padding:0 32px}
+  .home h1{font-size:34px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 18px;margin-top:20px}
+  .tile{text-decoration:none}
+  .tile img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:#eee;display:block}
+  .tile span{display:block;margin-top:8px;font-size:14px}.tile strong{font-size:14px}
+  .more{max-width:1100px;margin:10px auto 40px;padding:0 32px}
+  .more .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  /* Mobile layout: used on real phones, and inside the phone frame when Phone view is switched on */
   body.phone{background:#d9d4cc}
-  body.phone #page{width:390px;height:844px;margin:16px auto;overflow:auto;background:#faf8f4;border-radius:36px;border:10px solid #2b2622;box-shadow:0 20px 60px #0004}
-  @media(max-width:760px){main{grid-template-columns:1fr;gap:0;padding:0;margin:0}header{padding:12px 16px;flex-wrap:wrap;gap:10px}nav{display:flex;overflow-x:auto;width:100%}nav a{margin:0 18px 0 0;white-space:nowrap;font-size:12px}main img{border-radius:0;aspect-ratio:1/1.1}.details{padding:18px 16px 96px}h1{font-size:28px}.buttons{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#faf8f4;border-top:1px solid #e7e1d8;z-index:5}.buttons .dark{flex:1}}
-  body.phone main{grid-template-columns:1fr;gap:0;padding:0;margin:0}body.phone header{padding:12px 16px;flex-wrap:wrap;gap:10px}body.phone nav{display:flex;overflow-x:auto;width:100%}body.phone nav a{margin:0 18px 0 0;white-space:nowrap;font-size:12px}body.phone main img{border-radius:0;aspect-ratio:1/1.1}body.phone .details{padding:18px 16px 96px}body.phone h1{font-size:28px}body.phone .buttons{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px;background:#faf8f4;border-top:1px solid #e7e1d8}body.phone .buttons .dark{flex:1}
+  body.phone #page{width:390px;height:844px;margin:16px auto;overflow:auto;border-radius:36px;border:10px solid #2b2622;box-shadow:0 20px 60px #0004}
+  @media(max-width:760px){body:not(.phone) .phone-toggle{display:none}}
+  @media(max-width:760px){
+    header{padding:12px 16px;flex-wrap:wrap;gap:10px}nav{width:100%;gap:18px}nav a{font-size:12px}
+    .product{grid-template-columns:1fr;gap:0;padding:0;margin:0}.product img{border-radius:0;aspect-ratio:1/1.1}
+    .details{padding:18px 16px 96px}h1{font-size:28px}
+    .buttons{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 16px;background:#faf8f4;border-top:1px solid #e7e1d8;z-index:5}.buttons .dark{flex:1}
+    .home,.more{padding:0 16px}.grid{grid-template-columns:1fr 1fr;gap:16px 12px}.more .grid{grid-template-columns:1fr 1fr}
+  }
+  body.phone header{padding:12px 16px;flex-wrap:wrap;gap:10px}body.phone nav{width:100%;gap:18px}body.phone nav a{font-size:12px}
+  body.phone .product{grid-template-columns:1fr;gap:0;padding:0;margin:0}body.phone .product img{border-radius:0;aspect-ratio:1/1.1}
+  body.phone .details{padding:18px 16px 24px}body.phone h1{font-size:28px}
+  body.phone .buttons{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px;background:#faf8f4;border-top:1px solid #e7e1d8;z-index:5}body.phone .buttons .dark{flex:1}
+  body.phone .home,body.phone .more{padding:0 16px}body.phone .grid,body.phone .more .grid{grid-template-columns:1fr 1fr;gap:16px 12px}
 </style>
 </head>
 <body>
 <div id="page" data-wearwise-anchor>
-<div class="banner">Demo shop for testing the wearwise extension · fictional products<button id="phone" class="mobile-off" aria-pressed="false">📱 Phone view</button></div>
-<header><span class="logo">NORTHLANE</span><nav aria-label="Products"></nav></header>
-<main>
-  <img id="photo" alt="">
-  <div class="details">
-    <div class="brand">Northlane</div>
-    <h1 id="name"></h1>
-    <p class="price" id="price"></p>
-    <p id="material"></p>
-    <div class="buttons"><button class="dark" onclick="alert('Demo shop: nothing is added.')">Add to bag</button><button>♡</button></div>
-    <p id="desc"></p>
-    <p>Sizes XS – XL · Free returns within 30 days</p>
-    <p class="note">This page is part of the wearwise research prototype. With the extension installed, a wearwise pop-up appears at the top right when a cheaper, kinder alternative matches your preferences or you already own something similar.</p>
-  </div>
-</main>
+  <div class="banner">Demo shop for testing the wearwise extension · fictional products
+    <button class="phone-toggle" id="phone" aria-pressed="false">📱 Phone view</button></div>
+  <header><a class="logo" id="logo">NORTHLANE</a><nav aria-label="Products"></nav></header>
+  <main id="main"></main>
 </div>
 <script>
-  document.querySelector('nav').innerHTML = Object.entries({trench: 'Trench coat', shirt: 'Linen shirt', hoodie: 'Hoodie'})
-    .map(([k, t]) => `<a href="?item=${k}" ${k === id ? 'aria-current="page"' : ''}>${t}</a>`).join('');
-  document.getElementById('photo').src = `../assets/${P.img}.jpg`;
-  document.getElementById('photo').alt = P.name;
-  document.getElementById('name').textContent = P.name;
-  document.getElementById('price').textContent = '£' + P.price.toFixed(2);
-  document.getElementById('material').textContent = P.material;
-  document.getElementById('desc').textContent = P.desc;
-  document.title = P.name + ' — NORTHLANE demo shop';
-  const phoneBtn = document.getElementById('phone');
-  const setPhone = on => { document.body.classList.toggle('phone', on); phoneBtn.setAttribute('aria-pressed', on); phoneBtn.textContent = on ? '🖥 Desktop view' : '📱 Phone view'; try { localStorage.setItem('northlane-phone', on ? '1' : ''); } catch {} };
-  phoneBtn.onclick = () => setPhone(!document.body.classList.contains('phone'));
-  try { if (localStorage.getItem('northlane-phone')) setPhone(true); } catch {}
+  const link = id => '?' + new URLSearchParams({...(id ? {item: id} : {}), ...(phone ? {view: 'phone'} : {})});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const tile = p => `<a class="tile" href="${link(p.id)}"><img src="../assets/${p.img}.jpg" alt=""><span>${esc(p.name)}</span><strong>£${p.price.toFixed(2)}</strong></a>`;
+  const draw = () => {
+    document.getElementById('logo').href = link('');
+    document.querySelector('nav').innerHTML = `<a href="${link('')}" ${!P ? 'aria-current="page"' : ''}>All</a>` +
+      products.map(p => `<a href="${link(p.id)}" ${P && P.id === p.id ? 'aria-current="page"' : ''}>${esc(p.name.split(' ').slice(-2).join(' '))}</a>`).join('');
+    document.getElementById('main').innerHTML = P ? `
+      <section class="product"><img src="../assets/${P.img}.jpg" alt="${esc(P.name)}">
+        <div class="details"><div class="brand">Northlane</div><h1>${esc(P.name)}</h1><p class="price">£${P.price.toFixed(2)}</p><p>${esc(P.material)}</p>
+          <div class="buttons"><button class="dark" onclick="alert('Demo shop: nothing is added.')">Add to bag</button><button aria-label="Save">♡</button></div>
+          <p>${esc(P.desc)}</p><p>Sizes XS – XL · Free returns within 30 days</p>
+          <p class="note">This page is part of the wearwise research prototype. With the extension installed, a wearwise pop-up appears when a cheaper, kinder alternative matches your preferences or you already own something similar.</p></div></section>
+      <section class="more"><div class="brand">You may also like</div><div class="grid">${products.filter(p => p.id !== P.id).slice(0, 4).map(tile).join('')}</div></section>`
+      : `<section class="home"><div class="brand">New season</div><h1>Shop all</h1><div class="grid">${products.map(tile).join('')}</div></section>`;
+    document.title = (P ? P.name + ' — ' : '') + 'NORTHLANE demo shop';
+    const b = document.getElementById('phone');
+    document.body.classList.toggle('phone', phone);
+    b.setAttribute('aria-pressed', phone);
+    b.textContent = phone ? '🖥 Switch to desktop view' : '📱 Switch to phone view';
+  };
+  document.getElementById('phone').onclick = () => {
+    phone = !phone;
+    try { localStorage.setItem('northlane-view', phone ? 'phone' : 'desktop'); } catch {}
+    history.replaceState(null, '', link(P ? P.id : ''));
+    draw();
+  };
+  draw();
 </script>
 </body>
 </html>

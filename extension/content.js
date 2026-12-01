@@ -8,7 +8,7 @@
   const defaults = {
     prefs: {price: true, style: false, material: false, second: true, styles: [], materials: []},
     notifications: {browser: true, morning: true},
-    wardrobe: D.initialWardrobe, saved: [], pendingSaves: [],
+    wardrobe: D.initialWardrobe, saved: [], pendingSaves: [], alerts: [],
     appUrl: 'http://localhost:8000/', linked: false, paused: false
   };
   /* After the extension is reloaded, tabs that were already open keep this old copy running.
@@ -31,11 +31,15 @@
       const appUrl = location.href.split('#')[0];
       let d = null;
       try { d = JSON.parse(raw || 'null'); } catch {}
-      if (d && st.pendingSaves.length) {
+      if (d && (st.pendingSaves.length || st.alerts.length)) {
         d.saved = [...new Set([...(d.saved || []), ...st.pendingSaves])];
+        /* Hand the pop-ups shown while shopping to the app's notification list. */
+        const known = new Map((d.alerts || []).map(a => [a.id, a]));
+        st.alerts.forEach(a => known.set(a.id, {...known.get(a.id), ...a}));
+        d.alerts = [...known.values()].sort((a, b) => b.at - a.at).slice(0, 40);
         raw = JSON.stringify(d);
         try { localStorage.setItem(D.KEY, raw); } catch {}
-        await set({pendingSaves: []});
+        await set({pendingSaves: [], alerts: []});
         window.dispatchEvent(new Event('wearwise:external-update'));
       }
       if (raw === last) return;
@@ -48,7 +52,7 @@
     };
     sync();
     timers.push(setInterval(sync, 1500));
-    chrome.storage.onChanged.addListener(c => { if (c.pendingSaves) sync(); });
+    chrome.storage.onChanged.addListener(c => { if (c.pendingSaves || c.alerts) sync(); });
     return;
   }
 
@@ -90,11 +94,9 @@
   const evaluate = (st, product) => {
     if (st.paused || st.notifications.browser === false) return {alt: null, owned: null};
     const original = product.price + (product.delivery || 0);
-    const alt = D.items.filter(i => i.kind === product.kind)
-      .map(i => ({item: i, m: D.match(st.prefs, st.notifications, i, original)}))
-      .filter(x => x.m.ok).sort((a, b) => D.total(a.item) - D.total(b.item))[0] || null;
+    const ok = D.alternatives(st.prefs, st.notifications, product.kind, original).filter(x => x.m.ok);
     const owned = st.wardrobe.find(w => (w.kind || D.kindOf(w.name, w.category)) === product.kind) || null;
-    return {alt, owned, original};
+    return {alt: ok[0] || null, more: Math.max(0, ok.length - 1), owned, original};
   };
 
   /* ---------- 4. The pop-up (shadow DOM keeps the shop's CSS out) ---------- */
@@ -105,7 +107,11 @@
     .card{position:fixed;top:16px;right:16px;width:340px;max-width:calc(100vw - 32px);z-index:2147483647;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033;background:#F2F2E7;border-radius:18px;box-shadow:0 14px 40px rgba(45,32,29,.28);overflow:hidden;animation:in .25s ease-out}
     @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.card{animation:none}}
-    .card.anchored{position:absolute;top:44px;right:12px;width:min(340px,calc(100% - 24px))}
+    .card.anchored{position:absolute;right:12px;width:min(340px,calc(100% - 24px))}
+    .mini{all:unset;box-sizing:border-box;display:none;width:100%;cursor:pointer;align-items:center;gap:10px;padding:10px 12px}
+    .mini img{width:40px;height:44px}.mini b{display:block;font-size:13.5px}.mini small{display:block;font-size:12px}
+    .mini .chev{margin-left:auto;font-size:18px;color:#905560}
+    .card.collapsed section,.card.collapsed .foot{display:none}.card.collapsed .mini{display:flex}
     .card.compact header{padding:7px 10px 7px 14px}.card.compact .logo{font-size:16px}
     .card.compact section{padding:10px 12px}.card.compact .tag{margin-bottom:6px}
     .card.compact img{width:46px;height:52px}.card.compact h3{font-size:15px}
@@ -138,6 +144,8 @@
     .btn.ghost.done{background:#526D1B;color:#F5F5DC;border-color:#526D1B}
     .btn.green-btn{flex:1;background:#526D1B;color:#F5F5DC}
     button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}
+    .more{font-size:12px;margin:-4px 0 10px;color:#905560;font-weight:700}
+    .card.compact .more{display:none}
     .foot{font-size:11px;padding:8px 16px 12px;opacity:.85}`;
   let host = null, lastShow = null, wasCompact = null;
   const remove = () => { host?.remove(); host = null; };
@@ -151,13 +159,21 @@
     const saved = alt && (st.saved.includes(alt.item.id) || st.pendingSaves.includes(alt.item.id));
     const a = alt?.item;
     const anchor = document.querySelector('[data-wearwise-anchor]');
-    root.innerHTML = `<style>${CSS}</style><aside class="card ${anchor ? 'anchored' : ''} ${(wasCompact = (anchor ? anchor.clientWidth : innerWidth) < 520) ? 'compact' : ''}" role="dialog" aria-label="wearwise shopping assistant">
+    wasCompact = (anchor ? anchor.clientWidth : innerWidth) < 520;
+    /* Sit below the shop's header so its menu stays usable; on phone widths start as a small notification bar. */
+    const hdr = anchor && anchor.querySelector('header');
+    const top = hdr ? hdr.offsetTop + hdr.offsetHeight + 10 : 12;
+    const summary = a ? `Cheaper option · ${D.money(D.total(a))} delivered` : 'You already own something similar';
+    const sub = a ? `${a.name}${owned ? ' · you own one too' : ''}` : owned.name;
+    root.innerHTML = `<style>${CSS}</style><aside style="${anchor ? `top:${top}px` : ''}" class="card ${anchor ? 'anchored' : ''} ${wasCompact ? 'compact collapsed' : ''}" role="dialog" aria-label="wearwise shopping assistant">
       <header><span class="logo">wearwise</span><span class="label">Assistant</span><button class="x" data-a="close" aria-label="Dismiss">×</button></header>
+      <button class="mini" data-a="expand" aria-label="Show wearwise suggestion"><img src="${esc(pic(a ? a.id : owned.img))}" alt=""><span><b>${esc(summary)}</b><small>${esc(sub)}</small></span><span class="chev">⌄</span></button>
       ${a ? `<section>
         <span class="tag">${D.total(a) < original ? 'Cheaper + kinder' : 'Kinder choice'}</span>
         <div class="row"><img src="${esc(pic(a.id))}" alt=""><div><h3>${esc(a.name)}</h3><p class="meta caps">${esc(a.brand)} · ${esc(a.source)}</p><p class="meta">${esc(a.condition)} · ${esc(a.material.toLowerCase())}</p></div></div>
         <div class="price"><span><b>${D.money(D.total(a))}</b> delivered</span><s>${D.money(original)}</s></div>
         <ul class="why">${alt.m.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        ${res.more ? `<p class="more">+ ${res.more} more cheaper option${res.more > 1 ? 's' : ''} in your wearwise notifications</p>` : ''}
         <div class="actions"><button class="btn primary" data-a="view">View in app</button><button class="btn ghost ${saved ? 'done' : ''}" data-a="save">${saved ? 'Saved ✓' : 'Save'}</button></div>
       </section>` : ''}
       ${owned ? `<section>
@@ -170,6 +186,7 @@
     root.addEventListener('click', async e => {
       const act = e.target.closest('[data-a]')?.dataset.a;
       if (act === 'close') { dismissedFor = location.href; remove(); }
+      if (act === 'expand') root.querySelector('.card').classList.remove('collapsed');
       if (act === 'view') window.open(`${st.appUrl}#product=${a.id}`, '_blank', 'noopener');
       if (act === 'style') window.open(`${st.appUrl}#inspo=${encodeURIComponent(owned.id)}`, '_blank', 'noopener');
       if (act === 'save' && !e.target.classList.contains('done')) {
@@ -182,6 +199,20 @@
     (anchor || document.documentElement).appendChild(host);
   };
 
+  /* Each pop-up is also saved as a notification the app lists under the bell icon. */
+  const recorded = new Set();
+  const record = async (product, res) => {
+    if (!res.alt && !res.owned) return;
+    const id = `${location.host}${location.pathname}${location.search}|${res.alt?.item.id || ''}|${res.owned?.id || ''}`;
+    if (recorded.has(id)) return;
+    recorded.add(id);
+    const cur = await get();
+    if (!cur) return;
+    const alert = {id, at: Date.now(), shop: location.hostname === 'localhost' ? 'NORTHLANE demo shop' : location.hostname,
+      product: product.name, price: res.original, altId: res.alt?.item.id || null, more: res.more || 0, ownedId: res.owned?.id || null, url: location.href};
+    await set({alerts: [alert, ...cur.alerts.filter(a => a.id !== id)].slice(0, 40)});
+  };
+
   /* ---------- 5. Run on load, on URL changes (single-page shops) and when preferences change ---------- */
   let dismissedFor = null, lastUrl = location.href, current = null;
   const run = async (force = false) => {
@@ -192,6 +223,7 @@
     current = {product, res};
     if (!product || (!force && dismissedFor === location.href)) { if (!product) remove(); return; }
     show(st, product, res);
+    record(product, res);
   };
   run();
   /* Redraw when the page switches between phone and desktop widths. */

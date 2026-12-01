@@ -10,7 +10,25 @@ var WEARWISE_DATA = (function () {
     {id:'slip',kind:'dress',name:'Rose slip midi dress',brand:'People Tree',source:'People Tree',seller:'People Tree',price:95,rrp:95,delivery:0,category:'Dresses',material:'Viscose',composition:'TENCEL™ lyocell',size:'10',condition:'New',verified:true,rating:5,styles:['Occasionwear','Minimal','Romantic'],desc:'A fluid midi-length slip dress in a dusty rose shade.'},
     {id:'olive',kind:'coat',name:'Olive wool overcoat',brand:'& Other Stories',source:'Vinted',seller:'@closet.clearout',price:46,rrp:160,delivery:3.99,category:'Outerwear',material:'Wool',composition:'Recycled wool blend',size:'M',condition:'Excellent',styles:['Smart','Classic','Vintage'],desc:'An olive tailored wool coat, perfect for layering.'},
     {id:'boots',kind:'shoes',name:'Brown leather boots',brand:'Vagabond',source:'Vinted',seller:'@walkthisway',price:38,rrp:120,delivery:3.49,category:'Shoes',material:'Leather',composition:'Leather',size:'UK 5',condition:'Good',styles:['Casual','Vintage','Classic'],desc:'Rich brown leather ankle boots with a comfortable block heel.'},
-    {id:'scarf',kind:'scarf',name:'Rust silk scarf',brand:'Vintage',source:'eBay',seller:'retro_rails',price:9,rrp:45,delivery:2.99,category:'Accessories',material:'Silk',composition:'Silk',size:'One size',condition:'Excellent',styles:['Vintage','Classic','Y2K','Cottagecore'],desc:'A rust-toned silk scarf for a little colour and texture.'}
+    {id:'scarf',kind:'scarf',name:'Rust silk scarf',brand:'Vintage',source:'eBay',seller:'retro_rails',price:9,rrp:45,delivery:2.99,category:'Accessories',material:'Silk',composition:'Silk',size:'One size',condition:'Excellent',styles:['Vintage','Classic','Y2K','Cottagecore'],desc:'A rust-toned silk scarf for a little colour and texture.'},
+    {id:'hoodie_sage',kind:'knit',name:'Sage cotton hoodie',brand:'Arket',source:'Vinted',seller:'@greenrails',price:14,rrp:55,delivery:3.49,category:'Tops',material:'Cotton',composition:'Organic cotton',size:'S',condition:'Very good',styles:['Casual','Streetwear','Sporty','Minimal'],desc:'A soft brushed-back hoodie in a muted sage green.'},
+    {id:'dress_lilac',kind:'dress',name:'Lilac floral tea dress',brand:'Monki',source:'Vinted',seller:'@petal.preloved',price:16,rrp:45,delivery:3.49,category:'Dresses',material:'Viscose',composition:'Viscose',size:'10',condition:'Excellent',styles:['Cottagecore','Vintage','Romantic','Casual'],desc:'A puff-sleeve floral tea dress in lilac, made for spring.'},
+    {id:'slip_mauve',kind:'dress',name:'Mauve satin slip dress',brand:'& Other Stories',source:'Depop',seller:'@nightout.closet',price:18,rrp:69,delivery:3.49,category:'Dresses',material:'Viscose',composition:'Satin-finish viscose',size:'8',condition:'Very good',styles:['Occasionwear','Romantic','Y2K','Minimal'],desc:'A cowl-neck satin slip dress in a soft mauve.'},
+    {id:'olive_camel',kind:'coat',name:'Camel wool coat',brand:'Whistles',source:'Vinted',seller:'@capsule.edit',price:34,rrp:199,delivery:3.99,category:'Outerwear',material:'Wool',composition:'Wool blend',size:'M',condition:'Good',styles:['Smart','Classic','Minimal','Vintage'],desc:'A long double-breasted camel coat that goes with everything.'},
+    {id:'tee_used',kind:'tee',name:'Pre-loved organic tee',brand:'Kowtow',source:'Depop',seller:'@basics.again',price:12,rrp:45,delivery:2.99,category:'Tops',material:'Cotton',composition:'Organic cotton',size:'10',condition:'Very good',styles:['Casual','Minimal','Classic'],desc:'The same timeless organic cotton tee, worn a handful of times.'},
+    {id:'jeans_black',kind:'jeans',name:'Organic black straight jeans',brand:'MUD Jeans',source:'MUD Jeans',seller:'MUD Jeans',price:99,rrp:99,delivery:0,category:'Denim',material:'Cotton',composition:'Organic & recycled cotton',size:'28',condition:'New',verified:true,rating:5,styles:['Casual','Minimal','Streetwear'],desc:'Straight-leg jeans made with recycled denim and organic cotton.'}
+  ];
+  /* Fictional high-street products used by the demo shop and the in-app assistant preview. */
+  const retail = [
+    {id:'trench',name:'Long belted trench coat',price:59.99,img:'coat',material:'68% cotton, 32% polyester',desc:'A long double-breasted trench with a tie belt.'},
+    {id:'shirt',name:'Linen blend relaxed shirt',price:35.99,img:'original',material:'55% linen, 45% viscose',desc:'A relaxed shirt in a breathable linen blend.'},
+    {id:'hoodie',name:'Grey cotton hoodie',price:30,img:'hoodie',material:'80% cotton, 20% polyester',desc:'A soft brushed-back hoodie with a kangaroo pocket.'},
+    {id:'knit',name:'Rust chunky knit jumper',price:39.99,img:'knit_rust',material:'70% acrylic, 30% wool',desc:'A cosy chunky knit in a warm rust tone.'},
+    {id:'jeans',name:'Light wash straight jeans',price:45.99,img:'jeans_light',material:'99% cotton, 1% elastane',desc:'Classic straight-leg jeans in a light wash.'},
+    {id:'dress',name:'Floral midi dress',price:49.99,img:'dress',material:'100% polyester',desc:'A puff-sleeve floral midi dress.'},
+    {id:'slip',name:'Black satin slip dress',price:45.99,img:'slip_black',material:'100% polyester',desc:'A cowl-neck satin slip dress for evenings out.'},
+    {id:'boots',name:'Black leather ankle boots',price:79.99,img:'boots_black',material:'Leather upper, rubber sole',desc:'Block-heel ankle boots with a side zip.'},
+    {id:'scarf',name:'Navy silk-feel scarf',price:25.99,img:'scarf_navy',material:'100% polyester',desc:'A soft square scarf in deep navy.'}
   ];
   const initialWardrobe = [
     {id:'w1',img:'shirt',kind:'shirt',name:'Cream linen shirt',category:'Tops',worn:15,colour:'Cream'},
@@ -58,5 +76,9 @@ var WEARWISE_DATA = (function () {
   };
   /* Sustainable brands shown in the app: new items only, Good On You rating Great (5/5). Sample ratings. */
   const greatBrands = [...new Set(items.filter(i => i.verified && i.rating === 5).map(i => i.brand))];
-  return {items, initialWardrobe, greatBrands, kindOf, match, money, total, KEY:'wearwise-research-v1'};
+  /* Every enabled preference must pass; returns the cheapest qualifying alternative of the same kind. */
+  const alternatives = (prefs, notifications, kind, original) => items.filter(i => i.kind === kind)
+    .map(item => ({item, m: match(prefs, notifications, item, original)}))
+    .sort((a, b) => (b.m.ok - a.m.ok) || (total(a.item) - total(b.item)));
+  return {items, retail, alternatives, initialWardrobe, greatBrands, kindOf, match, money, total, KEY:'wearwise-research-v1'};
 })();
