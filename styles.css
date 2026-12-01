@@ -86,3 +86,29 @@ fieldset.field{border:0;padding:0;margin:14px 0}fieldset.field legend{padding:0;
 .product-card:hover,.product-card:focus-within,.listcard:hover,.listcard:focus-within{background:var(--plum);border-color:var(--plum)}
 .product-card:hover :is(h3,.meta,.price,.total-label),.product-card:focus-within :is(h3,.meta,.price,.total-label),.listcard:hover :is(h3,.meta,.price,.small),.listcard:focus-within :is(h3,.meta,.price,.small){color:var(--cream)}
 .listcard:hover .heart,.listcard:focus-within .heart{color:var(--cream)}.listcard:hover .heart.saved .icon,.listcard:focus-within .heart.saved .icon{fill:var(--cream)}
+/* Iteration 7: swipe animations and coloured toasts */
+.toast.green{background:var(--green);color:var(--cream)}.toast.orange{background:var(--orange);color:var(--cream)}
+.outfit-card{position:relative;transition:transform .38s cubic-bezier(.3,.7,.4,1),opacity .38s;will-change:transform;user-select:none;-webkit-user-select:none}
+.outfit-card img{pointer-events:none}
+.outfit-card.fly-right{transform:translateX(130%) rotate(14deg);opacity:0}
+.outfit-card.fly-left{transform:translateX(-130%) rotate(-14deg);opacity:0}
+.outfit-card.enter-left{animation:enter-l .38s ease-out}.outfit-card.enter-right{animation:enter-r .38s ease-out}
+@keyframes enter-l{from{transform:translateX(-24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes enter-r{from{transform:translateX(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.stamp{position:absolute;top:22px;z-index:2;font:800 22px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border:3px solid;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;background:var(--cream)}
+.stamp.keep{left:18px;color:var(--green);transform:rotate(-12deg);opacity:var(--keep,0)}
+.stamp.pass{right:18px;color:var(--orange);transform:rotate(12deg);opacity:var(--pass,0)}
+.fly-right .stamp.keep,.fly-left .stamp.pass{opacity:1}
+.swipe-actions button[data-act=keep]:hover{background:var(--green);border-color:var(--plum)}
+.swipe-actions button[data-act=pass]:hover{background:var(--orange);color:var(--cream);border-color:var(--orange)}
+.panel.taste{margin:4px 0 12px}
+@media(prefers-reduced-motion:reduce){.outfit-card{transition:none}.outfit-card.enter-left,.outfit-card.enter-right{animation:none}}
+/* Iteration 7: highlight the item in an uploaded photo */
+.sel-wrap{margin:14px 0}
+.sel-area{position:relative;border-radius:16px;overflow:hidden;background:var(--cream);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.sel-area img{display:block;width:100%;max-height:420px;object-fit:contain;pointer-events:none}
+.sel-box{display:none;position:absolute;border:2.5px dashed var(--green);border-radius:8px;box-shadow:0 0 0 9999px rgba(92,64,51,.38);pointer-events:none}
+.sel-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px}.sel-tools .icon{width:15px;height:15px;color:var(--green)}
+.bg-result{display:flex;gap:14px;align-items:center;background:var(--sage);border-radius:16px;padding:10px;margin-top:6px}
+.bg-result img{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--cream)}
+.bg-choice .chip{display:inline-flex;align-items:center;gap:2px}

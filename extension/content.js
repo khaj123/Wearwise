@@ -119,19 +119,38 @@
     .name{font-weight:700;font-size:14.5px;margin:0}
     .sub{font-size:13px;margin:2px 0 0;opacity:.85}
     .big{font-weight:800;font-size:18px;margin:4px 0 0}
+    .pricebox{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#F5F5DC;border:1px solid #D6E0C1;border-radius:12px;padding:8px 12px;margin-top:12px}
+    .now{font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5C4033}.now small{font-size:12px;font-weight:600;margin-left:4px}
+    .was{font-size:12px;text-align:right;line-height:1.5}.was s{opacity:.8}
+    .save{display:inline-block;background:#CC5500;color:#F5F5DC;font-weight:800;font-size:12px;border-radius:20px;padding:2px 8px}
+    /* Phone width: small banner like a real phone notification; tap to open */
+    .stack.phone{top:8px;right:8px;width:calc(100% - 16px);max-width:none;gap:6px}
+    .phone .card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 46px;gap:2px 10px;align-items:center;background:#F2F2E7;border:1px solid #905560;border-radius:18px;padding:9px 12px;box-shadow:0 6px 18px rgba(45,32,29,.25);cursor:pointer;animation:drop .3s ease-out}
+    @keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+    .phone .bar{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+    .phone .app{width:16px;height:16px;border-radius:5px;background:#905560;color:#F5F5DC;display:grid;place-items:center;font:700 11px Georgia,serif;text-transform:none}
+    .phone .bar .x{margin-left:auto;width:20px;height:20px;font-size:16px}
+    .phone .t{font-weight:700;font-size:13px;line-height:1.25}
+    .phone .p{font-size:12.5px;line-height:1.3}.phone .p b{font-size:15px;color:#5C4033}
+    .phone img{width:46px;height:46px;border-radius:9px;grid-row:2/4;grid-column:2}
     .why{list-style:none;margin:12px 0 14px;padding:0;color:#526D1B;font-size:13px;line-height:1.5}
     .why li:before{content:"✓ "}
     button.btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;border-radius:100px;padding:11px 16px;font-weight:700;font-size:14px;background:#905560;color:#F5F5DC}
     button.btn:hover{filter:brightness(1.06)}
     button.btn:focus-visible,.x:focus-visible{outline:3px solid #CC5500;outline-offset:2px}`;
-  let host = null;
+  let host = null, lastShow = null, wasPhone = null;
   const remove = () => { host?.remove(); host = null; };
-  const card = (eyebrow, img, name, sub, big, small, reasons, label, act) => `<article class="card" role="dialog" aria-label="wearwise: ${esc(eyebrow)}">
+  /* price = {now, was, save} for a cheaper option, or null for an owned piece */
+  const card = (eyebrow, img, name, sub, big, price, reasons, label, act) => `<article class="card" role="dialog" aria-label="wearwise: ${esc(eyebrow)}">
       <div class="top"><span class="logo">wearwise</span><button class="x" data-a="close" aria-label="Dismiss">×</button></div>
       <div class="eyebrow">${esc(eyebrow)}</div>
-      <div class="row"><img src="${esc(img)}" alt=""><div><p class="name">${esc(name)}</p><p class="sub">${esc(sub)}</p><p class="big">${esc(big)}</p>${small ? `<p class="sub">${esc(small)}</p>` : ''}</div></div>
+      <div class="row"><img src="${esc(img)}" alt=""><div><p class="name">${esc(name)}</p><p class="sub">${esc(sub)}</p>${price ? '' : `<p class="big">${esc(big)}</p>`}</div></div>
+      ${price ? `<div class="pricebox"><span class="now">${esc(price.now)}<small>delivered</small></span><span class="was"><s>${esc(price.was)}</s><br><span class="save">Save ${esc(price.save)}</span></span></div>` : ''}
       <ul class="why">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       <button class="btn" data-a="${act}">${esc(label)}</button></article>`;
+  const banner = (title, img, line, act) => `<article class="card" role="dialog" aria-label="wearwise notification" data-a="${act}">
+      <div class="bar"><span class="app">w</span>wearwise · now<button class="x" data-a="close" aria-label="Dismiss">×</button></div>
+      <div class="t">${esc(title)}</div><img src="${esc(img)}" alt=""><div class="p">${line}</div></article>`;
   const show = (st, product, res) => {
     remove();
     const {alt, owned} = res;
@@ -140,14 +159,20 @@
     host = document.createElement('wearwise-assistant');
     const root = host.attachShadow({mode: 'closed'});
     const anchor = document.querySelector('[data-wearwise-anchor]');
-    const reasons = a ? [...alt.m.reasons, ...(res.more ? [`${res.more} more cheaper option${res.more > 1 ? 's' : ''} in the app`] : [])] : [];
-    root.innerHTML = `<style>${CSS}</style><div class="stack ${anchor ? 'anchored' : ''}">
-      ${a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, D.money(a.price), `${D.money(D.total(a))} delivered`, reasons, 'View in app', 'view') : ''}
-      ${owned ? card('Already yours', pic(owned.img), owned.name, 'Already in your wardrobe', 'Free to rewear', '', ['Similar item already owned', 'Style it instead of buying new'], 'View outfit inspiration', 'style') : ''}
+    const reasons = a ? [...alt.m.reasons.filter(r => !/cheaper including delivery/.test(r)), ...(res.more ? [`${res.more} more cheaper option${res.more > 1 ? 's' : ''} in the app`] : [])] : [];
+    const phone = (anchor ? anchor.clientWidth : innerWidth) < 520;
+    lastShow = [st, product, res]; wasPhone = phone;
+    const price = a && {now: D.money(D.total(a)), was: D.money(res.original), save: D.money(res.original - D.total(a))};
+    root.innerHTML = `<style>${CSS}</style><div class="stack ${anchor ? 'anchored' : ''} ${phone ? 'phone' : ''}">${phone
+      ? (a ? banner(`Cheaper option: ${a.name}`, pic(a.id), `<b>${esc(price.now)}</b> delivered · save ${esc(price.save)}`, 'view') : '') +
+        (owned ? banner(`You already own: ${owned.name}`, pic(owned.img), 'Free to rewear. Tap for outfit ideas.', 'style') : '')
+      : (a ? card('Cheaper · kinder', pic(a.id), a.name, `${a.brand} · ${a.source}`, '', price, reasons, 'View in app', 'view') : '') +
+        (owned ? card('Already yours', pic(owned.img), owned.name, 'Already in your wardrobe', 'Free to rewear', null, ['Similar item already owned', 'Style it instead of buying new'], 'View outfit inspiration', 'style') : '')}
     </div>`;
     root.addEventListener('click', e => {
       const act = e.target.closest('[data-a]')?.dataset.a;
       if (act === 'close') {
+        e.stopPropagation();
         e.target.closest('.card').remove();
         if (!root.querySelector('.card')) { dismissedFor = location.href; remove(); }
       }
@@ -184,6 +209,9 @@
     record(product, res);
   };
   run();
+  /* Switch between the phone banner and the full card when the page width changes (e.g. the demo shop's Phone view). */
+  new ResizeObserver(() => { if (!host || !lastShow) return; const a = document.querySelector('[data-wearwise-anchor]'); if (((a ? a.clientWidth : innerWidth) < 520) !== wasPhone) show(...lastShow); })
+    .observe(document.querySelector('[data-wearwise-anchor]') || document.documentElement);
   timers.push(setInterval(() => { if (location.href !== lastUrl) { lastUrl = location.href; run(); } }, 1000));
   chrome.storage.onChanged.addListener(c => { if (c.prefs || c.notifications || c.wardrobe || c.paused) run(); });
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {

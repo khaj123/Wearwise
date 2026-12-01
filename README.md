@@ -78,6 +78,12 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 - **Product cards** are cream (#F5F5DC) with brown text, and turn #905560 with cream text on hover or keyboard focus.
 - **Filter wording:** "Sustainable brands only: new items from brands rated by Good On You".
 
+### Iteration 7
+
+- **Notification price:** the pop-up shows the delivered price large, with the original price crossed out and an orange "Save £x" tag. At phone widths (including the demo shop's Phone view), it becomes a small phone-style banner: app icon, "wearwise · now", title, price and a photo. Tap it to open.
+- **Inspo:** ♥ sends the card flying right with a green "Outfit kept" message, and ✕ sends it left with an orange "Outfit passed" message. You can also drag the card with a mouse or finger; a KEPT or PASSED stamp fades in as you drag. "Learning your taste" appears below the ♥ / ✕ buttons after two kept outfits.
+- **Wardrobe photos:** after uploading, drag over the photo to highlight the item. White or Cream then cleans it up into a square, product-style photo. Plain backgrounds use colour detection, which works offline. Busy photos, such as someone wearing the item, use Google MediaPipe's clothing segmentation (Apache-2.0). It loads from the web on first use: about 16 MB, from cdn.jsdelivr.net and storage.googleapis.com.
+
 ## Screen map and functionality
 
 | Screen / flow | Implementation |
@@ -122,7 +128,7 @@ Enabled style/material groups combine with AND; alternatives inside one group co
 
 ## Data and limitations
 
-The catalogue and brand ratings are fixed illustrative data, not live availability or verified current ratings. No claim should be made that a listing is actually purchasable at these prices. No real account, retailer integration, checkout, payment, weather API, scheduled system notification, AI image search, AI wardrobe recognition or trained recommender is implemented. Image search asks participants to choose a relevant category after uploading a picture. Outfits use curated combinations plus simple rules for newly uploaded clothes; keep/pass is recorded locally. Background replacement is basic colour-based processing and not AI segmentation. The original reference video is low-resolution; wording and layout are faithfully reconstructed where legible rather than a pixel-perfect copy. The application is responsive, but the core UI is intentionally phone-sized.
+The catalogue and brand ratings are fixed illustrative data, not live availability or verified current ratings. No claim should be made that a listing is actually purchasable at these prices. No real account, retailer integration, checkout, payment, weather API, scheduled system notification, AI image search, AI wardrobe recognition or trained recommender is implemented. Image search asks participants to choose a relevant category after uploading a picture. Outfits use curated combinations plus simple rules for newly uploaded clothes; keep/pass is recorded locally. Background replacement uses colour detection for plain backgrounds and MediaPipe clothing segmentation for busy photos (needs internet the first time). The original reference video is low-resolution; wording and layout are faithfully reconstructed where legible rather than a pixel-perfect copy. The application is responsive, but the core UI is intentionally phone-sized.
 
 All preferences, demo name/city, wishlist and uploaded wardrobe photos stay in browser localStorage when available. Email is not stored. If local storage is blocked, the application still works in memory for that session. Browser storage is not a secure database: use sample identities and non-sensitive images, obtain participant consent where required, and use **You → Sign out & reset demo** between sessions. The app does not collect research analytics or send data anywhere.
 
