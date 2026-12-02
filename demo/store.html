@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NORTHLANE — demo shop</title>
 <link rel="icon" href="data:,">
+<meta name="wearwise-demo-shop" content="1">
 <script src="../data.js"></script>
 <script>
   /* A fictional high-street shop for testing the wearwise extension. Not a real retailer.
@@ -73,7 +74,7 @@
 </head>
 <body>
 <div id="page" data-wearwise-anchor>
-  <div class="banner">Demo shop for testing the wearwise extension · fictional products
+  <div class="banner">Demo shop for trying wearwise · fictional products
     <button class="phone-toggle" id="phone" aria-pressed="false">📱 Phone view</button></div>
   <header><a class="logo" id="logo">NORTHLANE</a><nav aria-label="Products"></nav></header>
   <main id="main"></main>
@@ -91,7 +92,7 @@
         <div class="details"><div class="brand">Northlane</div><h1>${esc(P.name)}</h1><p class="price">£${P.price.toFixed(2)}</p><p>${esc(P.material)}</p>
           <div class="buttons"><button class="dark" onclick="alert('Demo shop: nothing is added.')">Add to bag</button><button aria-label="Save">♡</button></div>
           <p>${esc(P.desc)}</p><p>Sizes XS – XL · Free returns within 30 days</p>
-          <p class="note">This page is part of the wearwise research prototype. With the extension installed, a wearwise pop-up appears when a cheaper, kinder alternative matches your preferences or you already own something similar.</p></div></section>
+          <p class="note">This page is part of the wearwise research prototype. A wearwise pop-up appears when a cheaper, kinder alternative matches your preferences or you already own something similar.</p></div></section>
       <section class="more"><div class="brand">You may also like</div><div class="grid">${products.filter(p => p.id !== P.id).slice(0, 4).map(tile).join('')}</div></section>`
       : `<section class="home"><div class="brand">New season</div><h1>Shop all</h1><div class="grid">${products.map(tile).join('')}</div></section>`;
     document.title = (P ? P.name + ' — ' : '') + 'NORTHLANE demo shop';
@@ -108,5 +109,8 @@
   };
   draw();
 </script>
+<!-- The wearwise notifications, built into the demo so everyone sees them without installing the extension.
+     If the extension is installed, it takes over and this copy steps aside. -->
+<script src="../extension/content.js"></script>
 </body>
 </html>

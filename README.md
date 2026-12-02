@@ -4,6 +4,13 @@
 
 A mobile-first, high-fidelity reconstruction of the supplied `Video.mov` (2 min 24 sec) and the supporting `Copy of Design.pdf`. The video takes precedence over earlier sketches. This is a research prototype, not a live marketplace or an installed browser extension.
 
+## Try it online
+
+- App: https://khaj123.github.io/Wearwise/
+- Demo shop with live notifications: https://khaj123.github.io/Wearwise/demo/store.html
+
+No installation is needed. The demo shop has the wearwise notifications built in, so anyone who opens the link sees them, on desktop, in the shop's Phone view and on a real phone. Each visitor's data stays in their own browser. Notifications shown in the shop also appear under the app's bell. If the browser extension is installed, it takes over and the built-in copy steps aside, so only one pop-up shows.
+
 ## Run the prototype
 
 ### Quick start (no installation)
@@ -93,6 +100,11 @@ The toolbar icon shows what was found on the current page, your synced preferenc
 
 - **Hands removed and filled in:** when a photo shows someone wearing the item, clothing detection also finds skin. Hands or arms overlapping the garment are removed, and the gap is filled with the surrounding fabric (texture-aware filling). The outline is smoothed so the item looks like a product photo.
 - **Heal brush** (Finishing touches): paint over any remaining gap, and it fills with the fabric around it when you let go. Undo works for Heal too.
+
+### Iteration 10 (public link)
+- Notifications work for everyone: the demo shop loads the same pop-up code as the extension (web mode), so visitors without the extension see them too.
+- New animation: cards slide in from the right with a soft settle, details follow one by one, the delivered price pops with a shine, and the Save pill pulses. On dismiss, a card slides out and the card below glides up. Reduced-motion settings turn all of this off.
+- The extension's default app link is now the published site.
 
 ## Screen map and functionality
 

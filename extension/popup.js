@@ -1,6 +1,6 @@
 const defaults = {
   prefs: {price: true, style: false, material: false, second: true, styles: [], materials: []},
-  notifications: {browser: true}, appUrl: 'http://localhost:8000/', linked: false, paused: false
+  notifications: {browser: true}, appUrl: 'https://khaj123.github.io/Wearwise/', linked: false, paused: false
 };
 const $ = id => document.getElementById(id);
 const openTab = url => chrome.tabs.create({url});
